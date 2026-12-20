@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiggy Campus Desk — Food for Thought 2.0 prototype</title>
+<style>
+:root{
+  --brand:#fc8019; --acc:#fc8019; --ink:#1f2328; --ink2:#5b6470; --line:#e7e9ec; --bg:#f4f5f7;
+  --ok:#16a34a; --ok-l:#e8f6ee; --warn:#b26a00; --warn-l:#fff4dc; --blue:#2563eb; --blue-l:#e9f0ff;
+  --glass:rgba(255,255,255,.07); --gline:rgba(255,255,255,.12); --txt:#e8ebf0; --txt2:#a6aebb;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:#0b0d14;overflow:hidden}
+button{font:inherit;cursor:pointer}
+
+/* ---------- animated background ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b0d14}
+#bg .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;transition:background 1.2s}
+#bg .b1{width:720px;height:720px;left:-160px;top:-220px;background:var(--acc);animation:drift1 22s ease-in-out infinite}
+#bg .b2{width:620px;height:620px;right:-180px;top:120px;background:#7c3aed;animation:drift2 26s ease-in-out infinite}
+#bg .b3{width:560px;height:560px;left:30%;bottom:-300px;background:#0ea5e9;opacity:.35;animation:drift3 30s ease-in-out infinite}
+@keyframes drift1{50%{transform:translate(260px,140px) scale(1.15)}}
+@keyframes drift2{50%{transform:translate(-220px,120px) scale(.9)}}
+@keyframes drift3{50%{transform:translate(-200px,-120px) scale(1.2)}}
+#bg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+#bg .p{position:absolute;font-size:26px;opacity:.16;animation:float linear infinite}
+@keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+
+/* ---------- shell ---------- */
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;background:rgba(10,12,18,.55);backdrop-filter:blur(14px);border-bottom:1px solid var(--gline)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16px;cursor:pointer;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#fc8019,#ff4d2e);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
+.roles{display:flex;gap:4px;margin-left:12px;flex:1;overflow:auto}
+.rtab{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:var(--txt2);padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;position:relative;transition:.2s}
+.rtab:hover{background:var(--glass);color:#fff}
+.rtab.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 60%,transparent);color:#fff}
+.rtab .dot{position:absolute;top:2px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d2e;box-shadow:0 0 0 0 #ff4d2e;animation:ping 1.4s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px transparent}}
+.hbtn{border:1px solid var(--gline);background:var(--glass);color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.hbtn.pri{background:linear-gradient(135deg,#fc8019,#ff4d2e);border:0}
+.hsel{background:var(--glass);color:#fff;border:1px solid var(--gline);border-radius:999px;padding:6px 10px;font-size:12px}
+main{flex:1;overflow:hidden;position:relative}
+#view{position:absolute;inset:0;overflow:auto}
+.fade{animation:fin .45s ease}
+@keyframes fin{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- landing ---------- */
+.land{max-width:1180px;margin:0 auto;padding:46px 28px 140px}
+.kick{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#ffd3b0;background:rgba(252,128,25,.14);border:1px solid rgba(252,128,25,.35);padding:6px 12px;border-radius:999px}
+.land h1{font-size:54px;line-height:1.02;margin:18px 0 14px;letter-spacing:-1.5px}
+.land h1 span{background:linear-gradient(90deg,#fc8019,#ffb36b,#ff4d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--txt2);max-width:760px;line-height:1.5}
+.ctas{display:flex;gap:12px;margin:26px 0 40px}
+.big{padding:14px 22px;font-size:15px;border-radius:14px}
+.glass{background:var(--glass);border:1px solid var(--gline);border-radius:18px;backdrop-filter:blur(10px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:40px}
+.stat{padding:16px}
+.stat b{font-size:26px;display:block;color:#fff}
+.stat p{margin:6px 0 0;font-size:12.5px;color:var(--txt2);line-height:1.4}
+.stat small{display:block;margin-top:8px;font-size:10.5px;color:#7d8694}
+.h2{font-size:24px;font-weight:900;margin:8px 0 6px;letter-spacing:-.4px}
+.sub2{color:var(--txt2);font-size:14px;margin-bottom:16px}
+.flow{display:flex;gap:8px;align-items:stretch;margin-bottom:42px;overflow-x:auto;padding-bottom:4px}
+.fstep{flex:1;min-width:130px;padding:14px;position:relative}
+.fstep .n{font-size:11px;font-weight:900;color:#ffb36b}
+.fstep b{display:block;margin:4px 0;font-size:14px}
+.fstep p{margin:0;font-size:11.5px;color:var(--txt2);line-height:1.4}
+.fstep .who{margin-top:8px;font-size:16px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pcard{padding:18px;cursor:pointer;transition:.25s;position:relative;overflow:hidden;text-align:left;color:var(--txt)}
+.pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--c) 45%,transparent),transparent 60%);opacity:.55;transition:.25s}
+.pcard:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.pcard:hover::before{opacity:1}
+.pcard>*{position:relative}
+.pcard .ic{font-size:30px}
+.pcard b{display:block;font-size:16px;margin-top:8px}
+.pcard .r{font-size:11px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.5px}
+.pcard p{font-size:12.5px;color:var(--txt2);margin:8px 0 0;line-height:1.45}
+.pcard .go{margin-top:12px;font-size:12px;font-weight:800;color:#fff}
+.diff{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:40px}
+.diff div{padding:16px;font-size:13px;color:var(--txt2);line-height:1.5}
+.diff b{color:#fff;display:block;margin-bottom:4px;font-size:14px}
+
+/* ---------- role page ---------- */
+.rolepage{display:grid;grid-template-columns:300px auto 330px;gap:22px;justify-content:center;align-items:start;padding:22px 22px 130px;min-width:min-content}
+.info{padding:18px;position:sticky;top:0}
+.info .ava{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:color-mix(in srgb,var(--acc) 30%,transparent);border:1px solid color-mix(in srgb,var(--acc) 60%,transparent)}
+.info h3{margin:12px 0 2px;font-size:19px}
+.info .role{font-size:11px;font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.6px}
+.info .who{font-size:12.5px;color:var(--txt2);margin:8px 0 14px;line-height:1.45}
+.lbl{font-size:10.5px;font-weight:900;color:#8a93a1;text-transform:uppercase;letter-spacing:.7px;margin:14px 0 6px}
+.pain{font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:12px;background:rgba(255,77,46,.1);border:1px solid rgba(255,77,46,.25);margin-bottom:6px}
+.pain small{display:block;color:#8a93a1;font-size:10.5px;margin-top:3px}
+.gain{font-size:12.5px;line-height:1.45;padding:5px 0 5px 22px;position:relative;color:#dfe4ea}
+.gain::before{content:"✓";position:absolute;left:0;color:#4ade80;font-weight:900}
+.todo{display:flex;gap:9px;align-items:center;font-size:12.5px;padding:6px 0;color:#cfd5dd}
+.todo i{width:18px;height:18px;border-radius:6px;border:1.5px solid #4b5563;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+.todo.done{color:#7d8694;text-decoration:line-through}
+.todo.done i{background:#16a34a;border-color:#16a34a;color:#fff}
+.tchip{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:3px 7px;border-radius:6px;margin:0 4px 4px 0;background:rgba(255,178,122,.12);color:#ffb27a}
+.tchip.campus{background:rgba(134,217,160,.12);color:#86d9a0}.tchip.dineout{background:rgba(124,196,255,.12);color:#7cc4ff}
+
+.devwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.devlabel{font-size:11.5px;color:var(--txt2);display:flex;gap:8px;align-items:center}
+.devlabel b{color:#fff}
+.phone{width:380px;height:790px;border-radius:44px;background:#0a0b0f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08),0 0 60px color-mix(in srgb,var(--acc) 25%,transparent)}
+.tablet{width:860px;height:600px;border-radius:30px;background:#0a0b0f;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08),0 0 60px color-mix(in srgb,var(--acc) 25%,transparent)}
+.browser{width:900px;height:660px;border-radius:16px;background:#111318;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1),0 0 60px color-mix(in srgb,var(--acc) 25%,transparent);display:flex;flex-direction:column}
+.bbar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#1b1e25;flex:none}
+.bbar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bbar span{margin-left:14px;background:#0f1116;color:#8a93a1;font-size:11.5px;padding:4px 12px;border-radius:8px;flex:1;max-width:420px}
+.scr{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;position:relative}
+.tablet .scr{border-radius:20px}
+.browser .scr{border-radius:0;flex:1;height:auto}
+.sbar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:700;flex:none;background:#fff}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.body::-webkit-scrollbar{width:0}
+.ab{background:#fff;padding:10px 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.ab .row{display:flex;align-items:center;gap:10px}
+.back{border:0;background:none;font-size:20px;padding:0 6px 0 0;color:var(--ink)}
+.h1{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.sub{font-size:12px;color:var(--ink2)}
+.pad{padding:14px 16px 20px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%;transition:.15s}
+.btn:hover{filter:brightness(.95)}
+.btn.ghost{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.dark{background:#1f2328}.btn.okb{background:var(--ok)}
+.btn.sm{width:auto;padding:7px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{background:#cfd3d8!important;color:#fff!important;border-color:#cfd3d8!important;cursor:not-allowed}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#fff1e4;color:#c2600c;white-space:nowrap}
+.pill.ok{background:var(--ok-l);color:var(--ok)}.pill.grey{background:#eef0f2;color:var(--ink2)}.pill.warn{background:var(--warn-l);color:var(--warn)}.pill.blue{background:var(--blue-l);color:var(--blue)}
+.muted{color:var(--ink2)}.small{font-size:12px}.tiny{font-size:11px}
+.flex{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1}.wrap{flex-wrap:wrap}
+.sec{font-size:12px;font-weight:900;margin:16px 0 8px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-size:12px;margin:0 6px 6px 0;text-align:left;color:var(--ink)}
+.chip:hover,.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,#fff)}
+.bar{height:8px;background:#eef0f2;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .6s}
+.bar.ok>i{background:var(--ok)}
+.insight{background:var(--blue-l);color:#1e3a8a;border-radius:12px;padding:9px 11px;font-size:11.5px;line-height:1.45;margin-bottom:12px}
+textarea.f,input.f{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;margin:6px 0 10px;color:var(--ink)}
+textarea.f{min-height:96px;resize:vertical;line-height:1.4}
+.rl{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.rl:last-child{border-bottom:0}
+.dd{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
+.d-nonveg{background:#c0392b}.d-veg{background:#16a34a}.d-jain{background:#b7950b}.d-vegan{background:#0d9488}
+.tm{font-family:var(--mono);font-weight:800;font-size:12px;background:#1f2328;color:#fff;padding:3px 7px;border-radius:7px}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;z-index:4}
+.toast{position:absolute;left:14px;right:14px;bottom:84px;background:#1f2328;color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;z-index:50;animation:fin .25s}
+.hero{background:linear-gradient(135deg,var(--acc),#ff4d2e);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero .bg{font-size:21px;font-weight:900;line-height:1.15;margin:6px 0}
+.s3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.s3 div{background:#f7f8fa;border-radius:12px;padding:9px;text-align:center}
+.s3 b{display:block;font-size:17px}.s3 span{font-size:10.5px;color:var(--ink2)}
+.diet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.diet div{border-radius:10px;padding:8px 4px;text-align:center;background:#f7f8fa}
+.diet b{display:block;font-size:18px}.diet span{font-size:10.5px;color:var(--ink2)}
+.steps .st{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.steps .st::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+.steps .st:last-child::before{display:none}
+.steps .dot{width:24px;height:24px;border-radius:50%;background:#e5e7eb;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;z-index:1}
+.steps .st.done .dot{background:var(--ok)}.steps .st.now .dot{background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 20%,transparent)}
+.steps .st.wait .dot{background:#f59e0b;box-shadow:0 0 0 5px #fef3c7}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #e5e7eb;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.qr{display:block;margin:6px auto;background:#fff;padding:6px;border-radius:8px}
+.opt{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;margin:4px 4px 0 0;background:#fff;color:var(--ink)}
+.opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,#fff);color:var(--acc);font-weight:800}
+.waitbox{display:flex;gap:10px;align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.waitbox button{margin-left:auto}
+.av{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+
+/* chat (faculty) */
+.chat{background:#efeae2;background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1px);background-size:14px 14px;min-height:100%;padding:12px}
+.bub{max-width:88%;background:#fff;border-radius:12px;border-top-left-radius:3px;padding:9px 11px;font-size:13px;margin-bottom:9px;box-shadow:0 1px 1px rgba(0,0,0,.08);line-height:1.4}
+.bub.me{margin-left:auto;background:#e0e7ff;border-top-left-radius:12px;border-top-right-radius:3px}
+.bub .t{font-size:10px;color:#8a93a1;text-align:right;margin-top:3px}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #f0f1f3}
+
+/* rider (dark) */
+.dark .scr,.dark.scr{background:#0f1115;color:#e8ebf0}
+.dark .sbar{background:#0f1115;color:#e8ebf0}
+.dcard{background:#181b22;border:1px solid #262a33;border-radius:16px;padding:14px;margin-bottom:12px}
+.map{width:100%;height:280px;border-radius:16px;background:#141821;border:1px solid #262a33;display:block}
+.stop{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid #232733}
+.stop:last-child{border:0}
+.stop i{width:22px;height:22px;border-radius:50%;background:#262a33;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;flex:none}
+.stop.done i{background:#16a34a}.stop.now i{background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}
+
+/* security scanner */
+.scan{position:relative;width:200px;height:200px;margin:8px auto;border-radius:16px;overflow:hidden;background:#fff;border:3px solid var(--acc)}
+.scan svg{width:100%;height:100%}
+.scan .line{position:absolute;left:0;right:0;height:3px;background:var(--acc);box-shadow:0 0 14px var(--acc);animation:scanl 1.2s ease-in-out infinite alternate}
+@keyframes scanl{from{top:4%}to{top:94%}}
+
+/* tablet & browser content */
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;padding:14px}
+.tk{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.kbar{height:10px;background:#eef0f2;border-radius:4px;overflow:hidden;margin:6px 0 2px}
+.kbar i{display:block;height:100%;background:var(--acc)}
+.dash{background:#0f1218;color:#e6e9ee;flex:1;overflow:auto;padding:16px}
+.dash .k4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.dk{background:#171b23;border:1px solid #232834;border-radius:14px;padding:13px}
+.dk .v{font-size:22px;font-weight:900;color:#fff}.dk .k{font-size:10.5px;color:#8a93a1;text-transform:uppercase;letter-spacing:.5px}.dk .d{font-size:11px;color:#86d9a0;margin-top:2px}
+.dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.dk h4{margin:0 0 10px;font-size:13px;color:#fff}
+.trow{display:grid;grid-template-columns:1.6fr 1fr .8fr .9fr;gap:6px;font-size:12px;padding:7px 0;border-bottom:1px solid #232834;align-items:center}
+.trow.h{color:#8a93a1;font-size:10.5px;text-transform:uppercase}
+.sl{margin:9px 0}.sl label{display:flex;justify-content:space-between;font-size:11.5px;color:#aab3bf}.sl label b{color:#fff}.sl input{width:100%;accent-color:var(--acc)}
+.src{font-size:10px;color:#6c7581}
+.pipe{display:flex;gap:4px;margin-top:6px}.pipe span{flex:1;height:6px;border-radius:3px;background:#2a2f3a}.pipe span.on{background:var(--acc)}
+
+/* right column: activity + MCP */
+.feedcol{padding:14px;position:sticky;top:0;max-height:calc(100vh - 210px);display:flex;flex-direction:column}
+.ftabs{display:flex;gap:6px;margin-bottom:10px}
+.ftabs button{flex:1;border:1px solid var(--gline);background:transparent;color:var(--txt2);border-radius:10px;padding:7px;font-size:12px;font-weight:800}
+.ftabs button.on{background:var(--glass);color:#fff;border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.flist{overflow:auto;flex:1;padding-right:2px}
+.fe{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--gline);font-size:12px;line-height:1.4;animation:fin .35s}
+.fe .ic{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.fe small{display:block;color:#7d8694;font-size:10.5px}
+.log{font-family:var(--mono);font-size:11px;border:1px solid var(--gline);border-radius:10px;margin-bottom:7px;overflow:hidden;animation:fin .3s}
+.log .hd{display:flex;gap:7px;align-items:center;padding:6px 9px;background:rgba(255,255,255,.04)}
+.srv{font-weight:800;padding:1px 6px;border-radius:5px;font-size:9.5px}
+.srv.food{background:#3a2412;color:#ffb27a}.srv.dineout{background:#13293a;color:#7cc4ff}.srv.campus{background:#1d2f22;color:#86d9a0}
+.log .tool{color:#fff;font-weight:700}.log .ms{margin-left:auto;color:#6c7581}
+.log pre{margin:0;padding:6px 9px;white-space:pre-wrap;word-break:break-word;color:#aab3bf;max-height:80px;overflow:auto}
+.log pre.res{border-top:1px dashed var(--gline);color:#8fd19e}
+.note{font-size:11px;color:#8a93a1;line-height:1.45;margin-bottom:8px}
+
+/* tour */
+#tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(880px,94vw);padding:14px 16px;display:flex;gap:14px;align-items:center;background:rgba(18,20,28,.86);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:18px;backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.5);animation:fin .3s}
+#tour .num{font-size:11px;font-weight:900;color:var(--acc);white-space:nowrap}
+#tour b{font-size:15px;color:#fff}
+#tour p{margin:3px 0 0;font-size:12.5px;color:var(--txt2);line-height:1.4}
+#tour .tb{display:flex;gap:6px;flex:none}
+#tour .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);border-radius:0 3px 3px 0;transition:width .4s}
+.pulse{animation:pls 1.3s infinite!important;position:relative;z-index:3}
+@keyframes pls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;animation:fin .2s}
+.sheet{background:#fff;width:780px;max-height:90vh;overflow:auto;border-radius:16px;padding:28px 34px;color:#111;font-size:13px}
+.sheet h2{margin:0 0 4px}.sheet table{width:100%;border-collapse:collapse;margin:10px 0 16px}
+.sheet th,.sheet td{border-bottom:1px solid #e5e7eb;padding:6px 4px;text-align:left}.sheet th{font-size:11px;text-transform:uppercase;color:#6b7280}
+.sheet .r{text-align:right}
+.stamp{display:inline-block;border:2px solid #16a34a;color:#16a34a;padding:4px 10px;border-radius:6px;font-weight:900;transform:rotate(-4deg)}
+@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;width:100%;max-height:none}.noprint{display:none}}
+</style>
+</head>
+<body>
+<div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
+<div id="app">
+  <header>
+    <div class="logo" data-a="goHome"><i>🍽️</i>Swiggy Campus Desk</div>
+    <div class="roles" id="roles"></div>
+    <select class="hsel" id="mode" title="Swiggy MCP mode"><option value="mock">MCP: simulated</option><option value="live">MCP: live (token)</option></select>
+    <input class="hsel" id="token" placeholder="Bearer token" style="display:none;width:130px">
+    <button class="hbtn" data-a="resetAll">↺ Reset</button>
+    <button class="hbtn pri" data-a="startTour">▶ Guided tour</button>
+  </header>
+  <main><div id="view"></div></main>
+</div>
+<div id="tourRoot"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const COLLEGE={name:"Your College of Engineering",gstin:"29AAAGY0000A1Z5 (sample)",lat:12.9716,lng:77.5946};
+const RESTS=[
+ {id:"r1",name:"Biryani Bros",emoji:"🍛",rating:4.4,cap:90,pos:[70,70],items:[
+  {id:"a1",name:"Chicken Dum Biryani",price:149,d:["nonveg"],m:["dinner","lunch"]},
+  {id:"a2",name:"Veg Dum Biryani",price:119,d:["veg"],m:["dinner","lunch"]},
+  {id:"a3",name:"Jain Paneer Pulao",price:129,d:["jain","veg"],m:["dinner","lunch"]}]},
+ {id:"r2",name:"Annapurna Thali House",emoji:"🍱",rating:4.3,cap:120,pos:[150,50],items:[
+  {id:"b1",name:"Mini Veg Thali",price:109,d:["veg"],m:["dinner","lunch"]},
+  {id:"b2",name:"Jain Thali (no onion-garlic)",price:115,d:["jain","veg"],m:["dinner","lunch"]},
+  {id:"b3",name:"Dal Khichdi Bowl (vegan)",price:95,d:["vegan","veg"],m:["dinner","lunch"]},
+  {id:"b4",name:"Chicken Curry Rice Bowl",price:139,d:["nonveg"],m:["dinner","lunch"]}]},
+ {id:"r3",name:"Momo Mafia",emoji:"🥟",rating:4.3,cap:70,pos:[50,150],items:[
+  {id:"c1",name:"Veg Steamed Momos (6)",price:79,d:["veg","vegan"],m:["midnight","tea"]},
+  {id:"c2",name:"Chicken Momos (6)",price:99,d:["nonveg"],m:["midnight","tea"]},
+  {id:"c3",name:"Schezwan Maggi",price:69,d:["veg"],m:["midnight"]}]},
+ {id:"r4",name:"Chai Point Tapri",emoji:"☕",rating:4.5,cap:150,pos:[130,130],items:[
+  {id:"e1",name:"Chai + Bun Maska",price:49,d:["veg"],m:["tea","midnight","breakfast"]},
+  {id:"e2",name:"Chai + Jain Sandwich",price:59,d:["jain","veg"],m:["tea","midnight","breakfast"]},
+  {id:"e3",name:"Black Coffee + Poha (vegan)",price:55,d:["vegan","veg"],m:["breakfast","tea"]},
+  {id:"e4",name:"Samosa (2) + Chai",price:45,d:["veg"],m:["tea","midnight"]}]},
+ {id:"r5",name:"Dosa Junction",emoji:"🫓",rating:4.3,cap:100,pos:[210,90],items:[
+  {id:"f1",name:"Idli Vada Combo",price:65,d:["veg"],m:["breakfast","lunch"]},
+  {id:"f2",name:"Masala Dosa",price:75,d:["veg"],m:["breakfast","lunch"]},
+  {id:"f3",name:"Jain Plain Dosa",price:69,d:["jain","veg"],m:["breakfast"]},
+  {id:"f4",name:"Upma (vegan)",price:55,d:["vegan","veg"],m:["breakfast"]}]},
+ {id:"r6",name:"Egg Station",emoji:"🍳",rating:4.2,cap:60,pos:[40,230],items:[
+  {id:"g1",name:"Egg Bhurji Pav",price:65,d:["nonveg"],m:["breakfast","midnight"]},
+  {id:"g2",name:"Masala Omelette Sandwich",price:69,d:["nonveg"],m:["breakfast","midnight"]}]},
+ {id:"r7",name:"Slice Republic",emoji:"🍕",rating:4.1,cap:60,pos:[120,210],items:[
+  {id:"h1",name:"Veg Pizza Slices (2) + Coke",price:99,d:["veg"],m:["midnight","dinner"]},
+  {id:"h2",name:"Chicken Tikka Slices (2) + Coke",price:119,d:["nonveg"],m:["midnight","dinner"]}]},
+];
+const DINE=[{id:"dn1",name:"The Rooftop Social",perHead:550},{id:"dn2",name:"Café Chapter",perHead:350},{id:"dn3",name:"Punjab Da Dhaba",perHead:400}];
+const MEALS={breakfast:{label:"Breakfast",time:"07:30",w:1},lunch:{label:"Lunch",time:"13:00",w:1.6},tea:{label:"Evening snacks",time:"17:00",w:.6},dinner:{label:"Dinner",time:"21:00",w:1.8},midnight:{label:"Midnight fuel",time:"00:30",w:1}};
+const MEAL_ORDER=["lunch","tea","dinner","midnight","breakfast"];
+const DIETS=[["nonveg","Non-veg"],["veg","Veg"],["jain","Jain"],["vegan","Vegan"]];
+const XL_FEE=499,RIDER_FEE=39,GST=.05,BULK_OFF=.08,SANCTION=60000;
+const GATE=[290,170],VENUE=[330,245],DEPOT=[250,260];
+const BRIEFS=[
+ "24-hour hackathon for 180 participants on 10–11 Jan at LHC Hall. ₹300 per head per day. Need dinner, midnight snacks and breakfast.",
+ "Fest volunteers lunch and evening snacks for 120 people at Main Ground, ₹180 per head",
+ "Department seminar high tea for 60 attendees at Seminar Hall 2, ₹90 per head"];
+
+/* =====================================================================
+   ROLES — each has its own screen, theme colour, problem and gains
+   ===================================================================== */
+const ROLES={
+ organiser:{ic:"🧑‍💼",name:"Ananya",role:"Club organiser",c:"#fc8019",dev:"phone",
+  who:"Treasurer of the college Tech Club. She's feeding 180 people at an all-night hackathon.",
+  pains:[["Pays for event food herself and waits weeks to get it back","Organisers can spend ₹500–1,000 each per fest · Deccan Herald"],["Collects veg, Jain and allergy counts on Google Forms and still guesses wrong",""],["Colleges only reimburse against original GST bills","IIT Ropar / IIT Kanpur bill-clearance forms"]],
+  gains:["Plans every meal from one sentence, within budget","Bills the college budget head, so she pays nothing herself","Gets a bill-clearance pack with GST invoices automatically"],
+  tools:[["campus","verify_club"],["food","create_address"],["food","search_restaurants"],["food","search_menu"],["food","get_restaurant_menu"],["food","fetch_food_coupons"],["food","apply_food_coupon"],["food","get_payment_options"],["campus","schedule_release"],["dineout","book_table"]]},
+ participant:{ic:"🎓",name:"Rahul",role:"Participant",c:"#ec4899",dev:"phone",
+  who:"Second-year student attending the hackathon. He's Jain, so he usually goes hungry at events.",
+  pains:[["Event food rarely matches his diet: Jain, vegan and allergy needs get missed",""],["Late-night food runs out, and riders aren't allowed in after 11 PM","IIT Bombay rider hours 6 AM–11 PM · Insight IITB"]],
+  gains:["10-second RSVP with diet and allergies","A labelled box at each meal that matches his diet","A Student Rewards welcome offer afterwards"],
+  tools:[["campus","create_rsvp_form"],["campus","send_participant_welcome"]]},
+ faculty:{ic:"👩‍🏫",name:"Dr. R. Rao",role:"Faculty advisor",c:"#818cf8",dev:"phone",
+  who:"Approves the Tech Club's spending. She doesn't use the Swiggy app and approves from a chat.",
+  pains:[["Gets paper bills and mismatched receipts weeks after the event",""],["Can't see the cost per head or the budget left before she approves",""]],
+  gains:["One-tap approval with cost per head, budget left and diet coverage","A clean record that goes straight into the bill-clearance pack"],
+  tools:[["campus","request_approval"],["campus","lock_budget"]]},
+ restaurant:{ic:"👩‍🍳",name:"Partner kitchens",role:"Restaurant partner",c:"#f59e0b",dev:"tablet",
+  who:"Nearby Swiggy restaurants. Today a sudden 180-plate order would swamp a single kitchen.",
+  pains:[["Bulk orders arrive with no warning and overload the kitchen",""],["Diet details come by phone call and get lost",""]],
+  gains:["Orders arrive hours ahead, with exact counts per diet","Orders never exceed the kitchen's declared capacity per slot","One consolidated pickup by an XL van"],
+  tools:[["food","update_food_cart"],["food","place_food_order"],["food","confirm_order"]]},
+ rider:{ic:"🛵",name:"Ramesh",role:"XL van rider",c:"#22c55e",dev:"phone dark",
+  who:"Drives a Swiggy XL EV van with hot boxes. He picks up from several kitchens in one campus run.",
+  pains:[["Gets turned away at campus gates after 11 PM","Bennett Univ. bans deliveries after 11 PM · IGGMCH Nagpur stops riders at the security post"],["Waits at the gate trying to reach the customer by phone",""]],
+  gains:["A pre-approved gate pass on his phone","One planned run: kitchens, then gate, then venue desk","A bigger, predictable trip instead of 30 small ones"],
+  tools:[["food","track_food_order"],["food","get_food_delivery_status"]]},
+ security:{ic:"🛡️",name:"Main Gate",role:"Campus security",c:"#14b8a6",dev:"phone",
+  who:"Enforces the campus rule that riders can enter only between 6 AM and 11 PM.",
+  pains:[["Has no idea which late-night vehicle is legitimate","IITB security: rider cutoff 'will not be relaxed'"],["Students argue at the gate at 1 AM",""]],
+  gains:["Knows who's coming, when, for which event, and who approved it","Scans a QR pass instead of arguing at the gate"],
+  tools:[["campus","issue_gate_pass"],["campus","verify_gate_pass"]]},
+ swiggy:{ic:"📊",name:"Swiggy Campus team",role:"Swiggy business",c:"#a78bfa",dev:"browser",
+  who:"Swiggy's team that runs Campus Desk across colleges.",
+  pains:[["Student ordering is already well covered (Group Ordering, Campus Streaks, Student Rewards)","Swiggy press releases 2024–25"],["XL Fleet and Bill to Company exist but have no campus channel",""]],
+  gains:["High-value orders known hours ahead","A new B2B channel reaching 48,246 colleges (AISHE 2023-24)","Every event introduces Swiggy to 100+ verified students"],
+  tools:[["food","*"],["dineout","*"],["campus","*"]]},
+};
+const SHORT={organiser:"Organiser",participant:"Participant",faculty:"Faculty",restaurant:"Restaurant",rider:"Rider",security:"Security",swiggy:"Swiggy team"};
+const ROLE_ORDER=["organiser","participant","faculty","restaurant","rider","security","swiggy"];
+
+/* =====================================================================
+   SWIGGY MCP ADAPTER (food.* and dineout.* = documented Swiggy MCP tools;
+   campus.* = the NEW Campus Desk layer this proposal adds)
+   ===================================================================== */
+const ENDPOINTS={food:"https://mcp.swiggy.com/food",dineout:"https://mcp.swiggy.com/dineout"};
+const MCP={mode:"mock",token:"",sessions:{},n:0,logs:[],
+ async call(server,tool,args,fast){
+  const t0=performance.now(),e={server,tool,args,res:null,ms:0};this.logs.unshift(e);if(this.logs.length>150)this.logs.pop();renderSide();
+  let res;
+  if(this.mode==="live"&&server!=="campus"){try{res=await this.live(server,tool,args);e.live=true}catch(err){e.err="live call failed ("+err.message+"), so using the simulated response";res=await this.mock(server,tool,args,fast)}}
+  else res=await this.mock(server,tool,args,fast);
+  e.res=res;e.ms=Math.round(performance.now()-t0);renderSide();return res},
+ async mock(s,t,a,fast){await sleep(fast?60+Math.random()*70:150+Math.random()*220);const f=MOCK[s]?.[t];return f?f(a||{}):{error:"unknown tool"}},
+ async live(server,tool,args){
+  const url=ENDPOINTS[server],h={"Content-Type":"application/json","Accept":"application/json, text/event-stream","Authorization":"Bearer "+this.token};
+  if(!this.sessions[server]){const r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify({jsonrpc:"2.0",id:++this.n,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"campus-desk-prototype",version:"0.3"}}})});
+   if(!r.ok)throw new Error("HTTP "+r.status);this.sessions[server]=r.headers.get("mcp-session-id")||"none";
+   await fetch(url,{method:"POST",headers:{...h,"mcp-session-id":this.sessions[server]},body:JSON.stringify({jsonrpc:"2.0",method:"notifications/initialized"})})}
+  const clean=JSON.parse(JSON.stringify(args,(k,v)=>k.startsWith("_")?undefined:v));
+  const r=await fetch(url,{method:"POST",headers:{...h,"mcp-session-id":this.sessions[server]},body:JSON.stringify({jsonrpc:"2.0",id:++this.n,method:"tools/call",params:{name:tool,arguments:clean}})});
+  if(!r.ok)throw new Error("HTTP "+r.status);const t=await r.text();
+  const j=t.trim().startsWith("{")?JSON.parse(t):JSON.parse(t.split("\n").filter(l=>l.startsWith("data:")).pop().slice(5));
+  if(j.error)throw new Error(j.error.message);return{live_raw:j.result,...(await this.mock(server,tool,args,true))}}};
+const MOCK={
+ food:{
+  create_address:a=>({addressId:"addr_evt_"+a._key,label:a.label}),
+  search_restaurants:a=>({restaurants:RESTS.filter(r=>r.items.some(i=>i.m.includes(a._meal))).map(r=>({id:r.id,name:r.name,rating:r.rating}))}),
+  search_menu:a=>{const o=[];RESTS.forEach(r=>r.items.forEach(i=>{if(i.m.includes(a._meal)&&i.d.includes(a._diet))o.push({restaurantId:r.id,itemId:i.id,name:i.name,price:i.price})}));return{items:o}},
+  get_restaurant_menu:a=>{const r=restOf(a.restaurantId);return{restaurantId:r.id,items:r.items.map(i=>({id:i.id,name:i.name,price:i.price}))}},
+  get_payment_options:a=>({options:[{id:"upi",label:"UPI"},{id:"bill_to_college",label:"Bill to College (club budget head)",proposed:true}]}),
+  fetch_food_coupons:a=>({coupons:[{code:"CAMPUSBULK",description:"8% off scheduled campus orders above ₹10,000 (proposed)"}]}),
+  apply_food_coupon:a=>({applied:true,code:a.code,discountPct:8}),
+  flush_food_cart:a=>({ok:true}),
+  update_food_cart:a=>({restaurantId:a.restaurantId,lines:a.items.length,itemTotal:a.items.reduce((s,x)=>s+x.quantity*x._price,0)}),
+  place_food_order:a=>({orderId:"SWG"+Math.floor(1e7+Math.random()*9e7),status:"PAYMENT_PENDING"}),
+  check_payment_status:a=>({orderId:a.orderId,paymentStatus:"SUCCESS",method:"bill_to_college"}),
+  confirm_order:a=>({orderId:a.orderId,status:"CONFIRMED"}),
+  track_food_order:a=>({orderId:a.orderId,status:a._status}),
+  get_food_delivery_status:a=>({orderId:a.orderId,state:"DELIVERED"})},
+ dineout:{
+  search_restaurants_dineout:a=>({restaurants:DINE.map(d=>({id:d.id,name:d.name,costForTwo:d.perHead*2}))}),
+  get_available_slots:a=>({restaurantId:a.restaurantId,slots:["7:30 PM","8:00 PM","8:30 PM"]}),
+  book_table:a=>({bookingId:"DO"+Math.floor(1e6+Math.random()*9e6),status:"CONFIRMED"})},
+ campus:{
+  verify_club:a=>({club:"Tech Club",college:COLLEGE.name,gstin:COLLEGE.gstin,budgetHead:"SG/TECH/2026-27/EVT",sanctioned:SANCTION,autoApproveLimit:10000,approver:"Dr. R. Rao"}),
+  create_rsvp_form:a=>({formId:"rsvp_"+a._key,url:"swiggy.com/rsvp/"+a._key}),
+  submit_rsvp:a=>({ok:true,label:a.diet.toUpperCase()+"-"+String(a._n).padStart(3,"0")}),
+  get_rsvp_summary:a=>({responses:S.rsvp.n,...S.rsvp.c}),
+  request_approval:a=>({requestId:"APR-"+Math.floor(1000+Math.random()*9000),status:"PENDING"}),
+  approve:a=>({requestId:a.requestId,status:"APPROVED"}),
+  lock_budget:a=>({locked:a.amount,remaining:SANCTION-a.amount}),
+  schedule_release:a=>({releaseId:"REL-"+a._k,releaseAt:a.releaseAt}),
+  issue_gate_pass:a=>({passId:"GP-"+Math.floor(10000+Math.random()*9e4),window:a.window}),
+  verify_gate_pass:a=>({passId:a.passId,verified:true}),
+  kitchen_status:a=>({restaurantId:a.restaurantId,slot:a.slot,status:a.status}),
+  generate_invoice_pack:a=>({invoices:a.orders.length,billedTo:COLLEGE.name}),
+  send_participant_welcome:a=>({sent:a.count,offer:"₹75 off first personal order"})}};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rupee=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const restOf=id=>RESTS.find(r=>r.id===id);
+const itemOf=id=>{for(const r of RESTS){const i=r.items.find(x=>x.id===id);if(i)return{...i,rest:r}}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmtT=t=>{const[h,m]=t.split(":").map(Number);return((h%12)||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM")};
+const curfew=t=>t>="23:00"||t<"06:00";
+const minus45=t=>{let[h,m]=t.split(":").map(Number),x=h*60+m-45;if(x<0)x+=1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+function fresh(){return{view:"home",org:"home",orgStack:[],verified:false,brief:BRIEFS[0],ev:null,
+ rsvp:{on:false,n:0,c:{nonveg:0,veg:0,jain:0,vegan:0,nut:0}},me:{diet:"jain",allergy:"None",submitted:false,label:null},
+ plan:null,coupon:false,approval:"none",placing:null,scheduled:false,slots:[],gate:{},restSel:null,
+ van:{pos:DEPOT.slice(),anim:null},busy:false,feed:[],notify:{},side:"feed",packOpened:false,welcome:false,dine:null,modal:null,toast:null,tour:null,scanning:false}}
+let S=fresh();
+function feed(who,text){S.feed.unshift({who,text,t:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})});if(S.feed.length>80)S.feed.pop()}
+function ping(role){if(S.view!==role)S.notify[role]=true}
+
+/* =====================================================================
+   PLANNING ENGINE
+   ===================================================================== */
+function parseBrief(t){
+ const s=t.toLowerCase();
+ const people=+(s.match(/(\d{2,4})\s*(people|participants|students|attendees|members|pax|volunteers)/)||[])[1]||100;
+ const perHead=+(s.match(/₹\s?(\d{2,4})\s*(?:\/|per)\s*head/)||s.match(/(\d{2,4})\s*(?:rs|₹)?\s*per head/)||[])[1]||250;
+ const meals=[];if(/lunch/.test(s))meals.push("lunch");if(/high tea|tea|evening snack/.test(s))meals.push("tea");if(/dinner/.test(s))meals.push("dinner");if(/midnight|night snack|late.night/.test(s))meals.push("midnight");if(/breakfast/.test(s))meals.push("breakfast");if(!meals.length)meals.push("lunch");
+ const venue=((t.match(/at ([A-Z][\w ]+?\d?)(?=[.,]|$)/)||[])[1]||"Event venue").trim();
+ const kind=/hackathon/.test(s)?"hackathon":/fest/.test(s)?"fest":/seminar|workshop/.test(s)?"seminar":"event";
+ return{people,perHead,meals:MEAL_ORDER.filter(m=>meals.includes(m)),venue,name:{hackathon:"HackNight 2027",fest:"Fest Volunteers Crew",seminar:"Dept. Seminar",event:"Club Event"}[kind],date:(t.match(/(\d{1,2}(?:[–-]\d{1,2})?\s+(?:jan|feb|mar|dec)\w*)/i)||[])[1]||"next week",key:Math.random().toString(36).slice(2,7)}}
+function dietCounts(){
+ const T=S.ev.people,r=S.rsvp;
+ if(r.n<5){const a=Math.round(T*.46),b=Math.round(T*.38),c=Math.round(T*.11);return{nonveg:a,veg:b,jain:c,vegan:T-a-b-c,nut:Math.round(T*.03),projected:true}}
+ const f=T/r.n,c={};let sum=0;["nonveg","jain","vegan"].forEach(k=>{c[k]=Math.round(r.c[k]*f);sum+=c[k]});c.veg=T-sum;c.nut=Math.round(r.c.nut*f);c.projected=r.n<T;return c}
+function buildPlan(){
+ const ev=S.ev,counts=dietCounts(),wsum=ev.meals.reduce((s,m)=>s+MEALS[m].w,0);
+ const slots=ev.meals.map(meal=>{
+  const budget=ev.perHead*MEALS[meal].w/wsum,cap={};RESTS.forEach(r=>cap[r.id]=r.cap);const lines=[];let unfilled=0;
+  for(const diet of["jain","vegan","nonveg","veg"]){let need=counts[diet];if(!need)continue;const cands=[];
+   RESTS.forEach(r=>r.items.forEach(i=>{if(!i.m.includes(meal))return;if(i.d.includes(diet))cands.push({i,r,fb:0});else if(diet==="nonveg"&&i.d.includes("veg"))cands.push({i,r,fb:1})}));
+   cands.sort((a,b)=>(a.fb-b.fb)||((a.i.d[0]!==diet)-(b.i.d[0]!==diet))||((a.i.price>budget*1.15)-(b.i.price>budget*1.15))||(a.i.price-b.i.price));
+   for(const{i,r}of cands){if(!need)break;const q=Math.min(need,cap[r.id]);if(q<=0)continue;cap[r.id]-=q;need-=q;
+    const ex=lines.find(l=>l.item===i.id&&l.grp===diet);if(ex)ex.qty+=q;else lines.push({item:i.id,rest:r.id,grp:diet,diet:i.d.includes("nonveg")?"nonveg":i.d.includes("jain")?"jain":(i.d.includes("vegan")&&diet==="vegan")?"vegan":"veg",qty:q,price:i.price})}
+   unfilled+=need}
+  const food=lines.reduce((s,l)=>s+l.qty*l.price,0),rests=[...new Set(lines.map(l=>l.rest))],servings=lines.reduce((s,l)=>s+l.qty,0),xl=servings>40;
+  return{meal,time:MEALS[meal].time,budget,lines,food,rests,servings,xl,delivery:xl?XL_FEE:RIDER_FEE*rests.length,unfilled,gate:curfew(MEALS[meal].time),load:rests.map(id=>({id,used:restOf(id).cap-cap[id],cap:restOf(id).cap}))}});
+ const food=slots.reduce((s,x)=>s+x.food,0),delivery=slots.reduce((s,x)=>s+x.delivery,0),disc=S.coupon?food*BULK_OFF:0,gst=(food-disc)*GST,total=food-disc+gst+delivery;
+ S.plan={slots,counts,food,delivery,disc,gst,total,perHeadDay:total/ev.people,orders:slots.reduce((s,x)=>s+x.rests.length,0)}}
+
+/* =====================================================================
+   EVENT-DAY STATE MACHINE (per meal slot)
+   scheduled → released (kitchens cook) → ready → enroute → at_gate → admitted → delivered
+   ===================================================================== */
+const ST_LABEL={scheduled:"Scheduled",released:"Kitchens cooking",ready:"Food ready, waiting for the van",enroute:"Van picking up / on the way",at_gate:"At the gate, waiting for security",admitted:"Inside campus, heading to the venue",delivered:"Delivered"};
+const ST_WHO={released:"restaurant",ready:"rider",enroute:"rider",at_gate:"security",admitted:"rider"};
+const curSlot=()=>S.slots.findIndex(s=>s.st!=="delivered");
+async function release(i){
+ const s=S.plan.slots[i],sl=S.slots[i];if(sl.st!=="scheduled")return;sl.st="released";sl.orders=[];
+ feed("organiser",`${MEALS[s.meal].label} released to ${s.rests.length} kitchens (45 min before ${fmtT(s.time)})`);render();
+ for(const rid of s.rests){const lines=s.lines.filter(l=>l.rest===rid);
+  await MCP.call("food","flush_food_cart",{},true);
+  await MCP.call("food","update_food_cart",{restaurantId:rid,addressId:"addr_evt_"+S.ev.key,items:lines.map(l=>({itemId:l.item,quantity:l.qty,_price:l.price}))},true);
+  const o=await MCP.call("food","place_food_order",{addressId:"addr_evt_"+S.ev.key,paymentMethod:"bill_to_college",couponCode:S.coupon?"CAMPUSBULK":undefined,note:`${S.ev.name} · ${MEALS[s.meal].label} · diet-labelled boxes`},true);
+  await MCP.call("food","check_payment_status",{orderId:o.orderId},true);await MCP.call("food","confirm_order",{orderId:o.orderId},true);
+  sl.orders.push(o.orderId);sl.k[rid]="new"}
+ feed("restaurant",`${s.rests.length} campus tickets received for ${MEALS[s.meal].label}`);ping("restaurant");render()}
+async function kitchenStep(i,rid){
+ const sl=S.slots[i];const nx={new:"cooking",cooking:"ready"}[sl.k[rid]];if(!nx)return;sl.k[rid]=nx;
+ await MCP.call("campus","kitchen_status",{restaurantId:rid,slot:MEALS[S.plan.slots[i].meal].label,status:nx.toUpperCase()},true);
+ feed("restaurant",`${restOf(rid).name}: ${MEALS[S.plan.slots[i].meal].label} ${nx==="cooking"?"cooking started":"packed & ready"}`);
+ if(Object.values(sl.k).every(v=>v==="ready")){sl.st="ready";feed("rider","All kitchens ready: campus run assigned to Ramesh (XL EV van)");ping("rider")}render()}
+async function animVan(pts,dur){S.van.anim={pts:[S.van.pos.slice(),...pts],t0:performance.now(),dur};await sleep(dur);S.van.pos=pts[pts.length-1].slice();S.van.anim=null}
+async function riderPickup(i,fast){
+ const s=S.plan.slots[i],sl=S.slots[i];if(sl.st!=="ready"||S.busy)return;S.busy=true;sl.st="enroute";render();
+ for(const rid of s.rests){await animVan([restOf(rid).pos],fast?450:900);sl.picked=(sl.picked||0)+1;feed("rider",`Picked up from ${restOf(rid).name}`);render()}
+ for(const id of sl.orders)await MCP.call("food","track_food_order",{orderId:id,_status:"PICKED_UP"},true);
+ await animVan([GATE],fast?500:1100);
+ if(s.gate){sl.st="at_gate";feed("security",`🚐 XL van at Main Gate after curfew · pass ${S.gate[i].id}`);ping("security")}
+ else{sl.st="admitted";feed("security","Van entered within rider hours (no pass needed)")}
+ S.busy=false;render()}
+async function scanPass(i){
+ const sl=S.slots[i];if(sl.st!=="at_gate"||S.scanning)return;S.scanning=true;render();await sleep(1300);
+ await MCP.call("campus","verify_gate_pass",{passId:S.gate[i].id,gate:"Main Gate"});S.gate[i].verified=true;S.scanning=false;sl.st="admitted";
+ feed("security",`Pass ${S.gate[i].id} scanned ✓ · van admitted`);ping("rider");render()}
+async function handover(i,fast){
+ const s=S.plan.slots[i],sl=S.slots[i];if(sl.st!=="admitted"||S.busy)return;S.busy=true;render();
+ await animVan([VENUE],fast?450:1000);
+ for(const id of sl.orders)await MCP.call("food","get_food_delivery_status",{orderId:id},true);
+ sl.st="delivered";sl.served=s.servings-Math.floor(Math.random()*3);
+ feed("rider",`Handed over ${s.servings} boxes at ${S.ev.venue} desk`);feed("participant",`${MEALS[s.meal].label} is here: collect your labelled box`);ping("participant");ping("organiser");
+ S.busy=false;await animVan([DEPOT],fast?300:600);render()}
+const waitReleased=async i=>{const s=S.plan.slots[i];while(S.slots[i].st==="released"&&Object.keys(S.slots[i].k).length<s.rests.length)await sleep(100)};
+async function autoRun(i,fast=true){
+ const sl=S.slots[i];if(!sl)return;
+ if(sl.st==="scheduled")await release(i);await waitReleased(i);
+ for(const rid of Object.keys(sl.k)){if(sl.k[rid]==="new")await kitchenStep(i,rid);}
+ await sleep(250);for(const rid of Object.keys(sl.k)){if(sl.k[rid]==="cooking")await kitchenStep(i,rid);}
+ if(sl.st==="ready")await riderPickup(i,fast);
+ if(sl.st==="at_gate"){await sleep(300);await scanPass(i)}
+ if(sl.st==="admitted")await handover(i,fast)}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+const goOrg=(sc,push=true)=>{if(push)S.orgStack.push(S.org);S.org=sc;render(true)};
+const A={
+ goHome(){S.view="home";render(true)},
+ role(el){S.view=el.dataset.r;S.notify[S.view]=false;render(true)},
+ resetAll(){const t=S.tour;S=fresh();MCP.logs=[];render(true)},
+ side(el){S.side=el.dataset.s;renderSide()},
+ back(){S.org=S.orgStack.pop()||"home";render(true)},
+ async verify(el){if(el){el.disabled=true;el.textContent="Verifying…"}await MCP.call("campus","verify_club",{email:"ananya.k@college.edu.in",role:"treasurer"});S.verified=true;feed("organiser","Tech Club verified · budget head SG/TECH/EVT linked (₹60,000)");render()},
+ newEvent(){goOrg("brief")},
+ pickBrief(el){S.brief=BRIEFS[+el.dataset.i];render()},
+ async parse(el){
+  const ta=document.getElementById("briefIn");if(ta)S.brief=ta.value;S.ev=parseBrief(S.brief);if(el){el.disabled=true;el.innerHTML='<span class="spin"></span> Reading your brief…'}
+  await MCP.call("food","create_address",{label:S.ev.venue,annotation:"Campus event venue: hand over to the event desk",latitude:COLLEGE.lat,longitude:COLLEGE.lng,_key:S.ev.key});
+  await MCP.call("campus","create_rsvp_form",{event:S.ev.name,expected:S.ev.people,_key:S.ev.key});
+  S.rsvp={on:true,n:0,c:{nonveg:0,veg:0,jain:0,vegan:0,nut:0}};
+  feed("organiser",`Event created: ${S.ev.name} · ${S.ev.people} people · ${rupee(S.ev.perHead)}/head`);feed("participant","RSVP link shared in the participants' WhatsApp group");ping("participant");
+  goOrg("rsvp")},
+ resume(){goOrg(S.plan?(S.scheduled?"live":"plan"):"rsvp")},
+ async toPlan(el){
+  if(el){el.disabled=true;el.innerHTML='<span class="spin"></span> Searching kitchens near campus…'}
+  await MCP.call("campus","get_rsvp_summary",{formId:"rsvp_"+S.ev.key});
+  for(const meal of S.ev.meals){await MCP.call("food","search_restaurants",{query:MEALS[meal].label+" bulk order",addressId:"addr_evt_"+S.ev.key,filters:["BULK_READY"],_meal:meal},true);
+   for(const d of["jain","vegan","nonveg","veg"])await MCP.call("food","search_menu",{query:d+" "+MEALS[meal].label.toLowerCase(),addressId:"addr_evt_"+S.ev.key,_meal:meal,_diet:d},true)}
+  buildPlan();for(const id of new Set(S.plan.slots.flatMap(s=>s.rests)))await MCP.call("food","get_restaurant_menu",{restaurantId:id},true);
+  feed("organiser",`AI plan ready: ${S.plan.orders} orders across ${new Set(S.plan.slots.flatMap(s=>s.rests)).size} kitchens · ${rupee(S.plan.perHeadDay)}/head`);goOrg("plan")},
+ async toCheckout(){await MCP.call("food","get_payment_options",{addressId:"addr_evt_"+S.ev.key});await MCP.call("food","fetch_food_coupons",{});goOrg("checkout")},
+ async coupon(){await MCP.call("food","apply_food_coupon",{code:"CAMPUSBULK"});S.coupon=true;buildPlan();render()},
+ async requestApproval(){await MCP.call("campus","request_approval",{approver:"faculty_advisor",amount:Math.round(S.plan.total),event:S.ev.name});S.approval="pending";feed("faculty",`Approval request: ${rupee(S.plan.total)} for ${S.ev.name}`);ping("faculty");render()},
+ async facApprove(){await MCP.call("campus","approve",{requestId:"APR",by:"Dr. R. Rao"});S.approval="approved";feed("faculty",`Dr. Rao approved ${rupee(S.plan.total)} ✓`);ping("organiser");render()},
+ facReject(){S.approval="none";feed("faculty","Request sent back: please reduce the cost per head");ping("organiser");render()},
+ async schedule(){
+  const p=S.plan;S.placing=[];render();const step=l=>{S.placing.push({label:l,done:false});render();return S.placing.at(-1)};
+  let st=step("Locking "+rupee(p.total)+" on the club budget head");await MCP.call("campus","lock_budget",{budgetHead:"SG/TECH/2026-27/EVT",amount:Math.round(p.total)});st.done=true;let k=0;
+  for(const[i,s]of p.slots.entries()){for(const rid of s.rests){k++;st=step(`${MEALS[s.meal].label} · ${restOf(rid).name}: release ${fmtT(minus45(s.time))}`);
+    await MCP.call("campus","schedule_release",{restaurantId:rid,meal:s.meal,releaseAt:minus45(s.time),servings:s.lines.filter(l=>l.rest===rid).reduce((a,l)=>a+l.qty,0),_k:k},true);st.done=true}
+   if(s.gate){st=step(`Gate pass for ${MEALS[s.meal].label} (${fmtT(s.time)})`);const g=await MCP.call("campus","issue_gate_pass",{gate:"Main Gate",window:fmtT(minus45(s.time))+"–"+fmtT(s.time),vehicle:"Swiggy XL EV van KA-05-EV-4471"});S.gate[i]={id:g.passId,verified:false};st.done=true;feed("security",`Gate pass ${g.passId} pre-shared for ${fmtT(s.time)} delivery`);ping("security")}}
+  S.slots=p.slots.map(s=>({st:"scheduled",k:{},orders:[],served:0}));S.restSel=p.slots[0].rests[0];
+  S.scheduled=true;feed("restaurant",`${p.orders} campus orders scheduled hours ahead`);ping("restaurant");render();await sleep(400);S.placing=null;S.orgStack=["home"];goOrg("live",false)},
+ async release(){const i=curSlot();if(i>=0)await release(i)},
+ async autoRun(){const i=curSlot();if(i>=0&&!S.busy)await autoRun(i)},
+ async kStep(el){await kitchenStep(+el.dataset.i,el.dataset.r)},
+ async kAll(el){const i=+el.dataset.i;for(const rid of Object.keys(S.slots[i].k))while(S.slots[i].k[rid]!=="ready")await kitchenStep(i,rid)},
+ restSel(el){S.restSel=el.dataset.r;render()},
+ async rPick(el){await riderPickup(+el.dataset.i)},
+ async rHand(el){await handover(+el.dataset.i)},
+ async scan(el){await scanPass(+el.dataset.i)},
+ async rsvpSubmit(){const me=S.me;const r=await MCP.call("campus","submit_rsvp",{formId:"rsvp_"+S.ev.key,name:"Rahul",diet:me.diet,allergy:me.allergy,_n:S.rsvp.n+1});
+  me.submitted=true;me.label=r.label;S.rsvp.c[me.diet]++;S.rsvp.n++;feed("participant",`Rahul RSVP'd: ${me.diet}, allergy ${me.allergy}`);render()},
+ myDiet(el){S.me.diet=el.dataset.v;render()},myAllergy(el){S.me.allergy=el.dataset.v;render()},
+ goRole(el){S.view=el.dataset.r;S.notify[S.view]=false;render(true)},
+ wrapUp(){goOrg("wrap")},
+ async openPack(){await MCP.call("campus","generate_invoice_pack",{event:S.ev.name,orders:S.slots.flatMap(s=>s.orders)});S.packOpened=true;S.modal="pack";feed("faculty","Bill-clearance pack submitted to the Dean's office");render()},
+ async welcome(){await MCP.call("campus","send_participant_welcome",{formId:"rsvp_"+S.ev.key,count:S.ev.people});S.welcome=true;feed("participant",`${S.ev.people} participants got a ₹75 Student Rewards welcome offer`);ping("participant");render()},
+ async dine(el){if(el)el.disabled=true;const r=await MCP.call("dineout","search_restaurants_dineout",{query:"group dinner student offer",latitude:COLLEGE.lat,longitude:COLLEGE.lng,limit:10});
+  const pick=r.restaurants.find(x=>x.costForTwo<=900)||r.restaurants[0];await MCP.call("dineout","get_available_slots",{restaurantId:pick.id,date:"Sat",partySize:12});
+  const b=await MCP.call("dineout","book_table",{restaurantId:pick.id,slot:"8:00 PM",partySize:12});S.dine={name:pick.name,id:b.bookingId};feed("organiser",`Core-team dinner booked at ${pick.name}`);render()},
+ closeModal(){S.modal=null;render()},print(){window.print()},
+ startTour(){S.tour={i:0};applyTour();render(true)},
+ tourNext(){const st=TOUR[S.tour.i];if(st.done&&!st.done())return;S.tour.i++;if(S.tour.i>=TOUR.length){S.tour=null;render();return}applyTour();render(true)},
+ tourPrev(){if(S.tour.i>0){S.tour.i--;applyTour();render(true)}},
+ async tourDo(){const st=TOUR[S.tour.i];if(st.auto&&!S.tourBusy){S.tourBusy=true;render();try{await st.auto()}finally{S.tourBusy=false;render()}}},
+ endTour(){S.tour=null;render()},
+};
+
+/* =====================================================================
+   GUIDED TOUR
+   ===================================================================== */
+const TOUR=[
+ {role:"home",title:"Welcome, judges 👋",text:"Campus Desk lets college clubs, fests and hackathons order food for large groups through Swiggy. You'll follow one 180-person hackathon through 7 people's screens. Click Next, or use “Do it for me” at any step."},
+ {role:"organiser",title:"1 · Organiser verifies her club",text:"Ananya links the Tech Club. Campus Desk pulls in the club's budget head, the faculty approver and the college GSTIN.",target:"[data-a=verify]",done:()=>S.verified,auto:()=>A.verify()},
+ {role:"organiser",title:"2 · Describe the event in one sentence",text:"AI reads the headcount, budget per head, meals and venue, then creates the venue address (food.create_address) and an RSVP link.",target:"[data-a=parse],[data-a=newEvent]",done:()=>!!S.ev,auto:async()=>{if(S.org!=="brief")goOrg("brief");await sleep(300);await A.parse()}},
+ {role:"participant",title:"3 · Participant RSVPs with his diet",text:"Rahul gets the link on WhatsApp. He picks Jain plus any allergies in 10 seconds. 179 others are responding at the same time.",target:"[data-a=rsvpSubmit]",done:()=>S.me.submitted,auto:()=>A.rsvpSubmit()},
+ {role:"organiser",title:"4 · AI builds a capacity-aware plan",text:"For each meal it searches Swiggy (search_restaurants, search_menu) and splits orders across kitchens up to each one's capacity. Jain and vegan orders are filled first, and the whole plan stays within budget.",target:"[data-a=toPlan]",done:()=>!!S.plan,auto:async()=>{if(S.org!=="rsvp")goOrg("rsvp");while(S.rsvp.n<10)await sleep(200);await A.toPlan()}},
+ {role:"organiser",title:"5 · Bill to College and ask the faculty advisor",text:"No student pays. The total goes on the club's budget head, and because it's over ₹10,000 the faculty advisor must approve it.",target:"[data-a=requestApproval],[data-a=toCheckout]",done:()=>S.approval!=="none",auto:async()=>{if(S.org!=="checkout")await A.toCheckout();if(!S.coupon)await A.coupon();await A.requestApproval()}},
+ {role:"faculty",title:"6 · Faculty approves from a chat",text:"Dr. Rao doesn't need the Swiggy app. She sees the cost per head, budget left and diet coverage, then taps Approve.",target:"[data-a=facApprove]",done:()=>S.approval==="approved",auto:()=>A.facApprove()},
+ {role:"organiser",title:"7 · Lock the budget and schedule everything",text:"Orders are scheduled hours ahead, and the midnight meal automatically gets a gate pass. Kitchens and security are told in advance.",target:"[data-a=schedule]",done:()=>S.scheduled,auto:()=>A.schedule()},
+ {role:"organiser",title:"8 · Event day: dinner runs on its own",text:"Click Auto-run to watch dinner go from release → kitchens → XL van → venue. Every step calls Swiggy MCP tools (see the right panel).",target:"[data-a=autoRun]",done:()=>S.slots[0]?.st==="delivered",auto:()=>autoRun(0)},
+ {role:"restaurant",title:"9 · Kitchens cook the midnight meal",text:"The midnight order reaches each kitchen with exact counts per diet. Mark it Cooking, then Ready. These are planned orders, not a sudden rush.",target:"[data-a=kStep],[data-a=kAll],[data-a=release]",done:()=>["ready","enroute","at_gate","admitted","delivered"].includes(S.slots[1]?.st),auto:async()=>{if(S.slots[1].st==="scheduled")await release(1);await waitReleased(1);await A.kAll({dataset:{i:1}})},pre:async()=>{if(S.plan)S.restSel=S.plan.slots[1].rests[0];if(S.slots[1]?.st==="scheduled")await release(1)}},
+ {role:"rider",title:"10 · Rider does one run and reaches the gate after curfew",text:"Ramesh picks up from every kitchen in one trip and drives to the Main Gate. It's past 11 PM, so he shows his gate pass.",target:"[data-a=rPick]",done:()=>["at_gate","admitted","delivered"].includes(S.slots[1]?.st),auto:()=>riderPickup(1)},
+ {role:"security",title:"11 · Security scans the pre-cleared pass",text:"The guard sees who is coming, for which event, and who approved it. One scan instead of an argument at the gate.",target:"[data-a=scan]",done:()=>["admitted","delivered"].includes(S.slots[1]?.st),auto:()=>scanPass(1)},
+ {role:"participant",title:"12 · Rahul gets his Jain box",text:"The van hands over at the venue desk. Rahul is notified with his own box label, so no one takes the wrong food.",target:"[data-a=rHand]",done:()=>S.slots[1]?.st==="delivered",auto:()=>handover(1)},
+ {role:"organiser",title:"13 · Breakfast, then the bill-clearance pack",text:"Breakfast auto-runs. Then Ananya opens the GST invoice pack in the college's name, ready for reimbursement.",target:"[data-a=autoRun],[data-a=wrapUp],[data-a=openPack]",done:()=>S.packOpened,auto:async()=>{for(let i=0;i<S.slots.length;i++)if(S.slots[i].st!=="delivered")await autoRun(i);if(S.org!=="wrap")goOrg("wrap");await sleep(300);await A.openPack()}},
+ {role:"swiggy",title:"14 · Why Swiggy wins",text:"One event is about 130× the value of a typical solo order, known hours in advance, and it introduces Swiggy to 180 verified students. Drag the sliders to see the business at scale.",target:".sl"},
+];
+function applyTour(){const st=TOUR[S.tour.i];S.modal=null;S.view=st.role;S.notify[st.role]=false;if(st.pre)st.pre().then(()=>render())}
+function renderTour(){
+ const root=document.getElementById("tourRoot");if(!S.tour){root.innerHTML="";return}
+ const st=TOUR[S.tour.i],done=!st.done||st.done(),last=S.tour.i===TOUR.length-1,r=ROLES[st.role];
+ root.innerHTML=`<div id="tour"><div class="prog" style="width:${(S.tour.i+1)/TOUR.length*100}%"></div>
+  <div style="font-size:30px">${r?r.ic:"🍽️"}</div>
+  <div style="flex:1"><div class="num">STEP ${S.tour.i} OF ${TOUR.length-1}${r?" · "+r.role.toUpperCase():""}</div><b>${st.title}</b><p>${st.text}</p></div>
+  <div class="tb">${S.tour.i>0?`<button class="hbtn" data-a="tourPrev">←</button>`:""}
+   ${st.auto&&!done?`<button class="hbtn" data-a="tourDo" ${S.tourBusy?"disabled":""}>${S.tourBusy?"Working…":"✨ Do it for me"}</button>`:""}
+   <button class="hbtn pri" data-a="tourNext" ${done?"":"disabled style='opacity:.45'"}>${last?"Finish":"Next →"}</button>
+   <button class="hbtn" data-a="endTour" title="Exit tour">✕</button></div></div>`;
+ document.querySelectorAll(".pulse").forEach(e=>e.classList.remove("pulse"));
+ if(st.target&&!done){const el=document.querySelector("#view "+st.target.split(",").join(",#view "));if(el)el.classList.add("pulse")}
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(anim){
+ const role=ROLES[S.view];const acc=role?role.c:"#fc8019";document.documentElement.style.setProperty("--acc",acc);
+ document.getElementById("roles").innerHTML=ROLE_ORDER.map(k=>`<button class="rtab ${S.view===k?"on":""}" style="--c:${ROLES[k].c}" data-a="role" data-r="${k}" title="${ROLES[k].role}">${ROLES[k].ic} ${SHORT[k]}${S.notify[k]&&S.view!==k?'<span class="dot"></span>':""}</button>`).join("");
+ const v=document.getElementById("view");const keep=anim?0:v.scrollTop;
+ const keepInner={};document.querySelectorAll("#view .body").forEach((b,ix)=>keepInner[ix]=b.scrollTop);
+ v.innerHTML=`<div class="${anim?"fade":""}">${S.view==="home"?landing():rolePage(S.view)}</div>`;
+ v.scrollTop=keep;if(!anim)document.querySelectorAll("#view .body").forEach((b,ix)=>b.scrollTop=keepInner[ix]||0);
+ renderSide();renderTour();renderModal();
+}
+function rolePage(k){
+ const r=ROLES[k];const todo=TODOS[k]();
+ return `<div class="rolepage">
+  <div class="info glass"><div class="ava">${r.ic}</div><h3>${r.name}</h3><div class="role">${r.role}</div><div class="who">${r.who}</div>
+   <div class="lbl">Their problem today</div>${r.pains.map(([p,s])=>`<div class="pain">${p}${s?`<small>${s}</small>`:""}</div>`).join("")}
+   <div class="lbl">What Campus Desk gives them</div>${r.gains.map(g=>`<div class="gain">${g}</div>`).join("")}
+   <div class="lbl">Try it here</div>${todo.map(([t,d])=>`<div class="todo ${d?"done":""}"><i>${d?"✓":""}</i>${t}</div>`).join("")}
+   <div class="lbl">Swiggy MCP tools used here</div><div>${r.tools.map(([s,t])=>`<span class="tchip ${s}">${s}.${t}</span>`).join("")}</div>
+  </div>
+  <div class="devwrap"><div class="devlabel">Viewing as <b>${r.name}</b> · ${r.role}</div>${DEVICES[k]()}</div>
+  <div class="feedcol glass" id="side"></div></div>`}
+function frame(kind,inner,title){
+ if(kind==="browser")return`<div class="browser"><div class="bbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>🔒 ${title}</span></div><div class="scr">${inner}</div></div>`;
+ const dark=kind.includes("dark");return`<div class="${kind.split(" ")[0]} ${dark?"dark":""}"><div class="scr">${kind.startsWith("phone")?`<div class="sbar"><span>${S.slots.length&&S.slots[1]?.st&&S.slots[0]?.st==="delivered"?"12:31":"9:41"}</span><span>5G ▮▮▮ 🔋</span></div>`:""}<div class="body">${inner}</div>${S.toast?`<div class="toast">${S.toast}</div>`:""}</div></div>`}
+const ab=(t,s,b)=>`<div class="ab"><div class="row">${b?`<button class="back" data-a="back">←</button>`:""}<div class="grow"><div class="h1">${t}</div>${s?`<div class="sub">${s}</div>`:""}</div></div></div>`;
+const waitOn=(role,text)=>`<div class="waitbox">⏳ <span>${text}</span><button class="btn sm" data-a="goRole" data-r="${role}">Open ${ROLES[role].ic} ${ROLES[role].role}</button></div>`;
+
+/* ---------- landing ---------- */
+function landing(){
+ const flow=[["Plan","Describe the event, AI plans the meals","🧑‍💼"],["RSVP","Participants share diet and allergies","🎓"],["Approve","Faculty approves in one tap","👩‍🏫"],["Cook","Kitchens get orders hours ahead","👩‍🍳"],["Deliver","XL van makes one campus run","🛵"],["Gate","Pass scanned after curfew","🛡️"],["Bill","GST pack for reimbursement","📊"]];
+ return `<div class="land">
+  <span class="kick">🏆 Swiggy Food for Thought 2.0 · prototype</span>
+  <h1>Feed the whole event.<br><span>Bill it to the college.</span></h1>
+  <div class="lead">Swiggy already serves offices (DeskEats, Swiggy for Work) and bulk orders (XL Fleet). <b style="color:#fff">Campus Desk</b> brings that to college clubs, fests and hackathons: AI meal planning, diet-accurate RSVPs, one-tap faculty approval, curfew-proof delivery, and GST bills ready for reimbursement.</div>
+  <div class="ctas"><button class="hbtn pri big" data-a="startTour">▶ Start the 3-minute guided tour</button><button class="hbtn big" data-a="role" data-r="organiser">Explore on my own</button></div>
+  <div class="stats">
+   <div class="stat glass"><b>₹500–1,000</b><p>that each fest organiser can spend out of pocket on event costs</p><small>Deccan Herald</small></div>
+   <div class="stat glass"><b>11 PM</b><p>rider cutoff at IIT Bombay (6 AM–11 PM). Bennett University bans deliveries after 11 PM</p><small>Insight IITB 2025 · Legal60</small></div>
+   <div class="stat glass"><b>48,246</b><p>colleges in India, and every one runs clubs, fests and events that need food</p><small>AISHE 2023-24</small></div>
+   <div class="stat glass"><b>8+ teams</b><p>are already building hostel pooling and split-the-bill. We went where no one is</p><small>public GitHub repos, Dec 2026</small></div>
+  </div>
+  <div class="h2">One event, seven people</div><div class="sub2">Each person has their own screen. Click a card to see the product from their side.</div>
+  <div class="pgrid">${ROLE_ORDER.map(k=>{const r=ROLES[k];return`<button class="pcard glass" style="--c:${r.c}" data-a="role" data-r="${k}"><div class="ic">${r.ic}</div><div class="r">${r.role}</div><b>${r.name}</b><p>${r.gains[0]}</p><div class="go">Open their screen →</div></button>`}).join("")}
+   <div class="pcard glass" style="--c:#fc8019;cursor:default"><div class="ic">🔌</div><div class="r">Built on Swiggy MCP</div><b>20+ live tool calls</b><p>food.* and dineout.* are existing Swiggy MCP tools. campus.* (green) is the new layer we propose. Watch them in the right-hand panel on every screen.</p></div></div>
+  <div class="h2" style="margin-top:42px">How it works</div><div class="sub2">From one sentence to a bill-clearance pack</div>
+  <div class="flow">${flow.map((f,i)=>`<div class="fstep glass"><div class="n">0${i+1}</div><b>${f[0]}</b><p>${f[1]}</p><div class="who">${f[2]}</div></div>`).join("")}</div>
+  <div class="diff">
+   <div class="glass"><b>Why Swiggy</b>XL Fleet, Bill to Company, DeskEats, Student Rewards and Dineout already exist. Campus Desk is the missing campus channel that connects them.</div>
+   <div class="glass"><b>Why students</b>Organisers stop paying out of pocket, participants get food that fits their diet, and all-night events work despite curfews.</div>
+   <div class="glass"><b>Why now</b>Campuses are tightening rider rules and platform fees keep rising. Planned bulk orders work for colleges, kitchens and Swiggy alike.</div>
+  </div></div>`}
+
+/* ---------- side column: activity + MCP ---------- */
+function renderSide(){
+ const el=document.getElementById("side");if(!el)return;const y=el.querySelector(".flist")?.scrollTop||0;
+ const body=S.side==="feed"?(S.feed.length?S.feed.map(f=>{const r=ROLES[f.who];return`<div class="fe"><div class="ic" style="background:color-mix(in srgb,${r.c} 25%,transparent)">${r.ic}</div><div>${f.text}<small>${r.role} · ${f.t}</small></div></div>`}).join(""):`<div class="note" style="text-align:center;padding:30px 0">Nothing yet. What each person does shows up here, so you can see how the screens connect.</div>`)
+ :`<div class="note"><b style="color:#ffb27a">food</b> + <b style="color:#7cc4ff">dineout</b> = existing Swiggy MCP tools (${MCP.mode==="live"?"LIVE":"simulated, same contract"}). <b style="color:#86d9a0">campus</b> = the new Campus Desk layer. A Food cart holds one restaurant, so each kitchen runs flush → update → place.</div>`+(MCP.logs.length?MCP.logs.slice(0,60).map(l=>`<div class="log"><div class="hd"><span class="srv ${l.server}">${l.server}</span><span class="tool">${l.tool}</span>${l.live?'<span class="pill ok">live</span>':""}<span class="ms">${l.res?l.ms+"ms":"…"}</span></div><pre>${esc(JSON.stringify(l.args,(k,v)=>k.startsWith("_")?undefined:v))}</pre>${l.err?`<pre style="color:#ffb27a">${esc(l.err)}</pre>`:""}${l.res?`<pre class="res">${esc(JSON.stringify(l.res)).slice(0,300)}</pre>`:""}</div>`).join(""):"");
+ el.innerHTML=`<div class="ftabs"><button class="${S.side==="feed"?"on":""}" data-a="side" data-s="feed">⚡ Live activity</button><button class="${S.side==="mcp"?"on":""}" data-a="side" data-s="mcp">🔌 Swiggy MCP · ${MCP.logs.length}</button></div><div class="flist">${body}</div>`;
+ el.querySelector(".flist").scrollTop=y}
+
+/* ---------- per-role todo lists ---------- */
+const TODOS={
+ organiser:()=>[["Verify the club",S.verified],["Describe an event",!!S.ev],["Build the AI plan",!!S.plan],["Get faculty approval",S.approval==="approved"],["Schedule orders",S.scheduled],["Run event day",S.slots.length&&S.slots.every(s=>s.st==="delivered")],["Open the bill-clearance pack",S.packOpened]],
+ participant:()=>[["Wait for the RSVP link",!!S.ev],["RSVP with your diet",S.me.submitted],["Get your meal boxes",S.slots.some(s=>s.st==="delivered")],["Receive the welcome offer",S.welcome]],
+ faculty:()=>[["Receive the approval request",S.approval!=="none"],["Approve with one tap",S.approval==="approved"],["Get the bill-clearance pack",S.packOpened]],
+ restaurant:()=>[["See orders scheduled ahead",S.scheduled],["Start cooking a released meal",S.slots.some(s=>Object.values(s.k).some(v=>v!=="new"))],["Mark food ready for pickup",S.slots.some(s=>["ready","enroute","at_gate","admitted","delivered"].includes(s.st))]],
+ rider:()=>[["Get a campus run",S.slots.some(s=>s.st!=="scheduled"&&s.st!=="released")],["Pick up from every kitchen",S.slots.some(s=>["at_gate","admitted","delivered"].includes(s.st))],["Show the gate pass after curfew",Object.values(S.gate).some(g=>g.verified)],["Hand over at the venue",S.slots.some(s=>s.st==="delivered")]],
+ security:()=>[["Receive passes in advance",Object.keys(S.gate).length>0],["Scan the van at the gate",Object.values(S.gate).some(g=>g.verified)]],
+ swiggy:()=>[["Watch live event value",S.scheduled],["Drag the scale-model sliders",IMP.touched]],
+};
+
+/* =====================================================================
+   DEVICES (one per role)
+   ===================================================================== */
+const DEVICES={
+ organiser(){return frame("phone",ORG[S.org]?ORG[S.org]():ORG.home())},
+ participant(){return frame("phone",participant())},
+ faculty(){return frame("phone",faculty())},
+ restaurant(){return frame("tablet",restaurant())},
+ rider(){return frame("phone dark",rider())},
+ security(){return frame("phone",security())},
+ swiggy(){return frame("browser",swiggy(),"partners.swiggy.com/campus-desk")},
+};
+
+/* ---------- ORGANISER ---------- */
+const ORG={
+ home(){const used=S.scheduled?S.plan.total:0;
+  return `<div class="ab"><div class="row"><div class="grow"><div class="sub">Swiggy · Campus Desk</div><div class="h1">Tech Club ${S.verified?'<span class="pill ok" style="vertical-align:3px">✓ verified</span>':""}</div></div><span class="av" style="background:var(--acc)">A</span></div></div><div class="pad">
+  ${!S.verified?`<div class="hero"><div class="tiny" style="font-weight:900;opacity:.9">FOR CLUBS · FESTS · HACKATHONS</div><div class="bg">Feed your whole event.<br>Bill it to the college.</div><div class="small" style="opacity:.95">AI meal plans for 50–500 people, diet RSVPs, one-tap faculty approval, gate passes, GST invoices.</div></div>
+   <div class="card"><b>Link your club</b><div class="small muted" style="margin:4px 0 10px">Sign in with your college email. We fetch your club's budget head, approver and the college GSTIN.</div><input class="f" value="ananya.k@college.edu.in" readonly><button class="btn" data-a="verify">Verify club treasurer</button></div>`
+  :`<div class="card"><div class="flex between"><b>Club budget · 2026–27</b><span class="pill blue">SG/TECH/EVT</span></div><div class="flex between small" style="margin:8px 0 6px"><span class="muted">Used ${rupee(used)}</span><span><b>${rupee(SANCTION-used)}</b> left of ${rupee(SANCTION)}</span></div><div class="bar ok"><i style="width:${used/SANCTION*100}%"></i></div><div class="tiny muted" style="margin-top:6px">Billed to ${COLLEGE.name} · approver Dr. R. Rao</div></div>
+   ${S.ev?`<div class="card" data-a="resume" style="cursor:pointer;border:1.5px solid var(--acc)"><div class="flex between"><b>${S.ev.name}</b><span class="pill ${S.scheduled?"ok":"grey"}">${S.scheduled?"scheduled":"draft"}</span></div><div class="small muted">${S.ev.people} people · ${S.ev.meals.map(m=>MEALS[m].label).join(", ")} · ${S.ev.venue}</div></div>`:`<button class="btn" data-a="newEvent">+ Plan food for an event</button>`}
+   <div class="sec">What you get</div><div class="card small">
+   <div class="rl">💸 <span class="grow">No one pays out of pocket. Everything bills to the budget head.</span></div><div class="rl">🥗 <span class="grow">Exact Jain, vegan and allergy counts from one link</span></div><div class="rl">🌙 <span class="grow">Pre-cleared gate passes for after-curfew meals</span></div><div class="rl">🧾 <span class="grow">GST invoice pack for bill clearance</span></div></div>`}</div>`},
+ brief(){return ab("New event","Describe it like you'd text a friend",true)+`<div class="pad"><div class="card"><b>What's the event?</b><textarea class="f" id="briefIn">${esc(S.brief)}</textarea><div class="tiny muted" style="margin-bottom:6px">Try:</div>${BRIEFS.map((b,i)=>`<button class="chip" data-a="pickBrief" data-i="${i}">${b.length>60?b.slice(0,58)+"…":b}</button>`).join("")}</div><button class="btn" data-a="parse">✨ Plan it with AI</button></div>`},
+ rsvp(){const ev=S.ev,r=S.rsvp;
+  return ab("Diet RSVP",`${ev.name} · ${ev.people} people`,true)+`<div class="pad">
+  <div class="card" style="text-align:center"><div class="small muted">Shared in the participants' WhatsApp group</div>${qr(ev.key,4)}<div style="font-family:var(--mono);font-weight:800">swiggy.com/rsvp/${ev.key}</div></div>
+  <div class="card"><div class="flex between"><b>Live responses</b><span class="small">${r.on&&r.n<ev.people?'<span class="spin"></span> ':""}<b>${r.n}</b> / ${ev.people}</span></div><div class="bar ok" style="margin:8px 0"><i style="width:${r.n/ev.people*100}%"></i></div>
+  <div class="diet">${DIETS.map(([k,l])=>`<div><b>${r.c[k]}</b><span><i class="dd d-${k}"></i> ${l}</span></div>`).join("")}</div><div class="tiny muted" style="margin-top:8px">⚠️ ${r.c.nut} nut allergies so far. Their food is packed and labelled separately.</div></div>
+  ${!S.me.submitted?`<div class="insight">💡 Open the <b>🎓 Participant</b> screen to RSVP as Rahul yourself.</div>`:""}</div>
+  <div class="foot"><button class="btn" data-a="toPlan" ${r.n<10?"disabled":""}>${r.n<10?"Waiting for responses…":`✨ Build plan from ${r.n} responses`}</button></div>`},
+ plan(){const p=S.plan,ev=S.ev;
+  return ab(ev.name+" · plan",`${ev.people} people · ${ev.venue} · ${ev.date}`,true)+`<div class="pad">
+  <div class="card"><div class="s3"><div><b>${rupee(p.perHeadDay)}</b><span>per head (budget ${rupee(ev.perHead)})</span></div><div><b>${p.slots.reduce((s,x)=>s+x.servings,0)}</b><span>servings</span></div><div><b>${p.orders}</b><span>orders · ${new Set(p.slots.flatMap(s=>s.rests)).size} kitchens</span></div></div><div class="bar ok" style="margin-top:10px"><i style="width:${Math.min(100,p.perHeadDay/ev.perHead*100)}%"></i></div><div class="tiny muted" style="margin-top:6px">${p.counts.projected?"Projected from RSVPs: ":""}${DIETS.map(([k,l])=>`${p.counts[k]} ${l.toLowerCase()}`).join(" · ")}</div></div>
+  ${p.slots.map(s=>`<div class="card"><div class="flex"><span class="tm">${fmtT(s.time)}</span><b class="grow">${MEALS[s.meal].label}</b><span class="tiny muted">${rupee(s.budget)}/head</span></div>
+   <div style="margin-top:6px">${s.lines.map(l=>{const it=itemOf(l.item);return`<div class="rl"><i class="dd d-${l.diet}"></i><span class="grow"><b>${l.qty}×</b> ${it.name}<div class="tiny muted">${it.rest.emoji} ${it.rest.name}</div></span><span>${rupee(l.qty*l.price)}</span></div>`}).join("")}</div>
+   <div class="tiny" style="margin-top:8px">${s.load.map(k=>`<div class="flex"><span style="width:128px" class="muted">${restOf(k.id).name}</span><span class="grow bar"><i style="width:${k.used/k.cap*100}%;background:${k.used/k.cap>.9?"#ff4d2e":"var(--acc)"}"></i></span><span style="width:52px;text-align:right">${k.used}/${k.cap}</span></div>`).join("")}</div>
+   <div class="flex wrap" style="margin-top:8px;gap:6px"><span class="pill ${s.xl?"blue":"grey"}">${s.xl?"🚐 XL EV van · hot box":"🛵 riders"}</span>${s.gate?'<span class="pill warn">🌙 after 11 PM · gate pass auto-issued</span>':'<span class="pill ok">✓ within rider hours</span>'}</div></div>`).join("")}
+  <div class="insight">🧠 <b>Kitchen-capacity aware:</b> no single kitchen gets 180 plates. Each meal is split up to each kitchen's capacity per slot, with Jain and vegan filled first.</div></div>
+  <div class="foot"><button class="btn" data-a="toCheckout">Review & request approval · ${rupee(p.total)}</button></div>`},
+ checkout(){const p=S.plan,need=p.total>10000,ap=S.approval;
+  return ab("Approval & payment",S.ev.name,true)+`<div class="pad">
+  <div class="card small"><div class="flex between"><span>Food</span><span>${rupee(p.food)}</span></div>
+   ${S.coupon?`<div class="flex between" style="color:var(--ok)"><span>CAMPUSBULK 8%</span><span>−${rupee(p.disc)}</span></div>`:`<div class="flex between"><span class="muted">CAMPUSBULK: 8% off bulk campus orders</span><button class="btn sm ghost" data-a="coupon">Apply</button></div>`}
+   <div class="flex between"><span>GST 5%</span><span>${rupee(p.gst)}</span></div><div class="flex between"><span>Delivery (XL van)</span><span>${rupee(p.delivery)}</span></div><hr style="border:0;border-top:1px solid var(--line)"><div class="flex between" style="font-size:15px"><b>Total · ${rupee(p.perHeadDay)}/head</b><b>${rupee(p.total)}</b></div></div>
+  <div class="card"><b class="small">Pay with</b><div class="rl" style="border:1.5px solid var(--ok);border-radius:12px;padding:10px;margin-top:8px">🏛️<span class="grow"><b>Bill to College</b><div class="tiny muted">Club budget head · invoices in the college's name</div></span><span class="pill ok">selected</span></div><div class="tiny muted" style="margin-top:6px">This is Swiggy for Work's “Bill to Company”, extended to campuses.</div></div>
+  <div class="card"><b class="small">Faculty approval</b>${!need?`<div class="small muted">Under the auto-approve limit.</div>`:ap==="none"?`<div class="small muted" style="margin:6px 0 10px">Over the ₹10,000 auto-approve limit.</div><button class="btn dark" data-a="requestApproval">Send to Dr. R. Rao</button>`:ap==="pending"?waitOn("faculty","Waiting for Dr. Rao to approve"):`<div class="pill ok" style="margin-top:8px">✓ Approved by Dr. R. Rao</div>`}</div>
+  ${S.placing?`<div class="card"><b class="small">Scheduling</b>${S.placing.map(x=>`<div class="rl">${x.done?"✅":'<span class="spin"></span>'}<span class="grow">${x.label}</span></div>`).join("")}</div>`:""}</div>
+  <div class="foot"><button class="btn" data-a="schedule" ${(need&&ap!=="approved")||S.placing?"disabled":""}>Lock budget & schedule ${p.orders} orders</button></div>`},
+ live(){const p=S.plan,i=curSlot(),served=S.slots.reduce((a,s)=>a+s.served,0),all=i<0;
+  const who=i>=0?ST_WHO[S.slots[i].st]:null;
+  return ab(S.ev.name+" · event day",S.ev.venue,false)+`<div class="pad">
+  <div class="card"><div class="s3"><div><b>${served}</b><span>served</span></div><div><b>${p.slots.reduce((s,x)=>s+x.servings,0)}</b><span>planned</span></div><div><b>${S.slots.filter(s=>s.st==="delivered").length}/${p.slots.length}</b><span>meals done</span></div></div></div>
+  <div class="card steps">${p.slots.map((s,ix)=>{const st=S.slots[ix].st;const cls=st==="delivered"?"done":st==="at_gate"?"wait":ix===i&&st!=="scheduled"?"now":"";return`<div class="st ${cls}"><div class="dot">${st==="delivered"?"✓":""}</div><div class="grow"><b class="small">${fmtT(s.time)} · ${MEALS[s.meal].label}</b> ${s.gate?'<span class="pill warn">gate pass</span>':""}<div class="tiny muted">${st==="scheduled"?"Releases at "+fmtT(minus45(s.time)):ST_LABEL[st]}${st==="delivered"?" · "+S.slots[ix].served+" served":""}</div></div></div>`}).join("")}</div>
+  ${all?`<button class="btn okb" data-a="wrapUp">Wrap up event →</button>`:`
+   ${who?waitOn(who,`Now waiting on ${ROLES[who].role.toLowerCase()}: ${ST_LABEL[S.slots[i].st].toLowerCase()}`):""}
+   <div class="flex">${S.slots[i].st==="scheduled"?`<button class="btn" data-a="release">▶ Release ${MEALS[p.slots[i].meal].label}</button>`:""}<button class="btn ${S.slots[i].st==="scheduled"?"ghost":""}" data-a="autoRun" ${S.busy?"disabled":""}>⏩ Auto-run ${MEALS[p.slots[i].meal].label}</button></div>
+   <div class="tiny muted" style="margin-top:8px;text-align:center">Auto-run plays out every role for this meal. Or open each role's screen and do it by hand.</div>`}</div>`},
+ wrap(){const p=S.plan;
+  return ab("Event wrap-up 🎉",S.ev.name,false)+`<div class="pad">
+  <div class="card"><b>Budget used</b><div class="flex between small" style="margin:6px 0"><span>${rupee(p.total)} of ${rupee(SANCTION)}</span><span class="pill ok">${rupee(p.perHeadDay)}/head ✓</span></div><div class="bar ok"><i style="width:${p.total/SANCTION*100}%"></i></div></div>
+  <div class="card flex"><div style="font-size:28px">🧾</div><div class="grow"><b>Bill-clearance pack</b><div class="small muted">${p.orders} GST invoices in the college's name + approval record</div></div><button class="btn sm" data-a="openPack">Open</button></div>
+  <div class="card"><b>Thank ${S.ev.people} participants</b><div class="small muted" style="margin:4px 0 10px">Every RSVP is a verified student. Send a Student Rewards welcome offer.</div>${S.welcome?`<span class="pill ok">✓ Sent to ${S.ev.people}</span>`:`<button class="btn ghost" data-a="welcome">Send ₹75 welcome offer</button>`}</div>
+  <div class="card"><b>Core-team dinner (Dineout)</b>${S.dine?`<div class="pill ok" style="margin-top:8px">✓ ${S.dine.name} · Sat 8 PM · 12 people · ${S.dine.id}</div>`:`<div class="small muted" style="margin:4px 0 10px">12 organisers, about ₹400 per head</div><button class="btn ghost" data-a="dine">Find & book a table</button>`}</div>
+  <button class="btn dark" data-a="resetAll">↺ Start over</button></div>`},
+};
+
+/* ---------- PARTICIPANT ---------- */
+function participant(){
+ const me=S.me;
+ const head=`<div class="ab" style="background:linear-gradient(135deg,#ec4899,#f472b6);color:#fff;border:0"><div class="row"><div class="grow"><div class="sub" style="color:#fde7f3">Rahul · 2nd year, CSE</div><div class="h1">My events</div></div><span class="av" style="background:#9d174d">R</span></div></div>`;
+ if(!S.ev)return head+`<div class="pad"><div class="card" style="text-align:center;padding:30px 16px"><div style="font-size:40px">📭</div><b>No invites yet</b><div class="small muted" style="margin-top:6px">When an organiser creates an event, the RSVP link arrives in your group chat.</div>${waitOn("organiser","The organiser hasn't created the event yet")}</div></div>`;
+ if(!me.submitted)return head+`<div class="pad">
+  <div class="card" style="background:#dcf8c6"><div class="tiny muted">💬 HackNight core team · WhatsApp</div><div class="small" style="margin:4px 0">Fill this before 6 PM so we order the right food! 🍕</div><div style="background:#fff;border-radius:10px;padding:8px" class="small"><b>swiggy.com/rsvp/${S.ev.key}</b><div class="tiny muted">Swiggy Campus Desk · ${S.ev.name} food RSVP</div></div></div>
+  <div class="card"><b>${S.ev.name}: what do you eat?</b><div class="tiny muted">${S.ev.date} · ${S.ev.venue}</div>
+   <div style="margin-top:8px">${DIETS.map(([k,l])=>`<button class="opt ${me.diet===k?"on":""}" data-a="myDiet" data-v="${k}">${l}</button>`).join("")}</div>
+   <div class="sec" style="margin-top:14px">Allergies</div>${["None","Nuts","Gluten","Lactose"].map(a=>`<button class="opt ${me.allergy===a?"on":""}" data-a="myAllergy" data-v="${a}">${a}</button>`).join("")}</div>
+  <button class="btn" data-a="rsvpSubmit">Submit RSVP</button><div class="tiny muted" style="text-align:center;margin-top:8px">No login needed · takes 10 seconds</div></div>`;
+ const p=S.plan;
+ return head+`<div class="pad">
+  <div class="card" style="text-align:center"><div style="font-size:34px">🎟️</div><b>You're in for ${S.ev.name}</b><div class="small muted">Your box label</div><div style="font-family:var(--mono);font-size:24px;font-weight:900;letter-spacing:3px;color:var(--acc);margin-top:4px">${me.label}</div><div class="tiny muted">${me.allergy!=="None"?"Packed separately: "+me.allergy+"-free":"Show this at the food desk"}</div></div>
+  <div class="sec">My meals</div>
+  ${!p?`<div class="card small muted">The organiser is planning the menu from everyone's RSVPs…</div>`:p.slots.map((s,i)=>{const l=s.lines.find(x=>x.grp===me.diet)||s.lines[0];const st=S.slots[i]?.st||"planned";
+   return`<div class="card flex"><span class="tm">${fmtT(s.time)}</span><div class="grow"><b class="small">${MEALS[s.meal].label}</b><div class="tiny muted"><i class="dd d-${l.diet}"></i> ${itemOf(l.item).name} · ${itemOf(l.item).rest.name}</div></div><span class="pill ${st==="delivered"?"ok":st==="planned"||st==="scheduled"?"grey":"warn"}">${st==="delivered"?"collect now":st==="planned"?"planned":st==="scheduled"?"scheduled":"on the way"}</span></div>`}).join("")}
+  ${S.slots.some(s=>s.st==="delivered")?`<div class="card" style="border:1.5px solid var(--ok)">🔔 <b class="small">${MEALS[p.slots[S.slots.map(s=>s.st).lastIndexOf("delivered")].meal].label} has arrived</b><div class="tiny muted">Collect box <b>${me.label}</b> at the ${S.ev.venue} desk</div></div>`:""}
+  ${S.welcome?`<div class="hero"><div class="tiny" style="font-weight:900">SWIGGY STUDENT REWARDS</div><div class="bg">₹75 off your next order 🎉</div><div class="small">Thanks for coming to ${S.ev.name}. You're now a verified Swiggy student.</div></div>`:""}</div>`}
+
+/* ---------- FACULTY ---------- */
+function faculty(){
+ const head=`<div class="ab" style="background:#4f46e5;color:#fff;border:0"><div class="row"><span class="av" style="background:#fc8019">🍽️</span><div class="grow"><div class="h1" style="font-size:15px">Swiggy Campus Desk ✓</div><div class="sub" style="color:#c7d2fe">Business account · Approvals</div></div></div></div>`;
+ const p=S.plan;let msgs=`<div class="bub">Hello Dr. Rao 👋 You're set as the approver for <b>Tech Club</b> (budget head SG/TECH/EVT, ₹60,000 sanctioned).<div class="t">Mon 10:02</div></div>`;
+ if(S.approval==="none"&&!S.scheduled)msgs+=`<div class="bub" style="opacity:.6"><i>No requests yet.</i></div>`+waitOn("organiser","Waiting for Ananya to send a request");
+ if(p&&(S.approval!=="none"||S.scheduled)){
+  msgs+=`<div class="bub"><b>Approval request</b> from Ananya K. (Treasurer)
+   <div style="background:#f5f5ff;border-radius:10px;padding:8px;margin:8px 0">
+    <div class="kv"><span>Event</span><b>${S.ev.name}</b></div><div class="kv"><span>Amount</span><b>${rupee(p.total)}</b></div>
+    <div class="kv"><span>Per head / day</span><span>${rupee(p.perHeadDay)} <span class="muted">(budget ${rupee(S.ev.perHead)})</span></span></div>
+    <div class="kv"><span>Budget left after</span><span>${rupee(SANCTION-p.total)}</span></div><div class="kv"><span>Meals</span><span>${p.slots.map(s=>MEALS[s.meal].label).join(", ")}</span></div>
+    <div class="kv"><span>Diet coverage</span><span>${p.counts.jain} Jain · ${p.counts.vegan} vegan</span></div><div class="kv" style="border:0"><span>Billing</span><span>GST invoices to college</span></div></div>
+   ${S.approval==="pending"?`<div class="flex"><button class="btn okb sm" style="flex:1" data-a="facApprove">✓ Approve</button><button class="btn ghost sm" style="flex:1" data-a="facReject">Send back</button></div>`:""}<div class="t">Mon 10:14</div></div>`;
+  if(S.approval==="approved"||S.scheduled)msgs+=`<div class="bub me">Approved ✓<div class="t">Mon 10:15 ✓✓</div></div><div class="bub">Thanks! Budget locked. Orders are scheduled, and a gate pass has been shared with security for the midnight delivery.<div class="t">Mon 10:15</div></div>`;
+  if(S.packOpened)msgs+=`<div class="bub">📎 <b>Bill-clearance pack</b>: ${p.orders} GST invoices · ${rupee(p.total)} · submitted to the Dean's office.<div class="t">Sun 09:30</div></div>`}
+ return head+`<div class="chat">${msgs}</div>`}
+
+/* ---------- RESTAURANT (tablet) ---------- */
+function restaurant(){
+ const head=`<div class="ab" style="background:#1f2328;color:#fff;border:0"><div class="row"><div class="grow"><div class="sub" style="color:#fcd34d">Swiggy Partner App · Campus orders</div><div class="h1">${S.restSel?restOf(S.restSel).emoji+" "+restOf(S.restSel).name:"Partner kitchens"}</div></div>
+  ${S.scheduled?`<div class="flex" style="gap:4px">${[...new Set(S.plan.slots.flatMap(s=>s.rests))].map(id=>`<button class="chip ${S.restSel===id?"on":""}" style="margin:0;padding:5px 9px" data-a="restSel" data-r="${id}">${restOf(id).emoji}</button>`).join("")}</div>`:""}</div></div>`;
+ if(!S.scheduled)return head+`<div class="pad"><div class="card" style="text-align:center;padding:40px"><div style="font-size:44px">👩‍🍳</div><b>No campus orders yet</b><div class="small muted" style="margin:6px auto 0;max-width:420px">Campus orders arrive hours before the event, with exact counts per diet. Each kitchen declares its capacity per slot, and the planner never goes over it.</div>${waitOn("organiser","Waiting for an organiser to schedule an event")}</div></div>`;
+ const rid=S.restSel,r=restOf(rid);
+ const mine=S.plan.slots.map((s,i)=>({s,i,lines:s.lines.filter(l=>l.rest===rid)})).filter(x=>x.lines.length);
+ const earn=mine.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty*l.price,0),0);
+ return head+`<div class="cols"><div>
+  ${mine.map(({s,i,lines})=>{const sl=S.slots[i],k=sl.k[rid],n=lines.reduce((a,l)=>a+l.qty,0);
+   const status=sl.st==="scheduled"?"scheduled":k||"—";
+   return`<div class="tk" style="${k==="new"?"border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)":""}"><div class="flex"><span class="tm">${fmtT(s.time)}</span><b class="grow">${S.ev.name} · ${MEALS[s.meal].label}</b><span class="pill ${status==="ready"||["enroute","at_gate","admitted","delivered"].includes(sl.st)?"ok":status==="scheduled"?"grey":"warn"}">${["enroute","at_gate","admitted","delivered"].includes(sl.st)?"picked up":status}</span></div>
+    ${lines.map(l=>`<div class="rl"><i class="dd d-${l.diet}"></i><span class="grow"><b>${l.qty}×</b> ${itemOf(l.item).name}</span><span class="tiny muted">label: ${l.grp.toUpperCase()}</span></div>`).join("")}
+    <div class="kbar"><i style="width:${n/r.cap*100}%"></i></div><div class="tiny muted">${n}/${r.cap} of your slot capacity · ${rupee(lines.reduce((a,l)=>a+l.qty*l.price,0))} · scheduled ${sl.st==="scheduled"?"(releases "+fmtT(minus45(s.time))+")":""}</div>
+    <div class="flex" style="margin-top:8px">${sl.st==="scheduled"?`<span class="tiny muted grow">Prep early. Order is confirmed at release time.</span>${i===curSlot()?`<button class="btn sm ghost" data-a="release">Release now (demo clock)</button>`:""}`:
+     k==="new"?`<button class="btn sm" data-a="kStep" data-i="${i}" data-r="${rid}">Start cooking</button>`:k==="cooking"?`<button class="btn sm okb" data-a="kStep" data-i="${i}" data-r="${rid}">Mark packed & ready</button>`:`<span class="tiny muted">✓ Done</span>`}
+     ${sl.st==="released"&&Object.keys(sl.k).length>1?`<button class="btn sm dark" data-a="kAll" data-i="${i}" style="margin-left:auto">Mark all ${Object.keys(sl.k).length} kitchens ready</button>`:""}</div></div>`}).join("")}
+ </div><div>
+  <div class="tk"><b>Why kitchens like campus orders</b><div class="rl">⏰ <span class="grow">Notice hours ahead, so you can prep in advance</span></div><div class="rl">📊 <span class="grow">Never more than your capacity of <b>${r.cap}</b> per slot</span></div><div class="rl">🏷️ <span class="grow">Diet labels printed per box</span></div><div class="rl">🚐 <span class="grow">One XL van pickup per meal</span></div></div>
+  <div class="tk"><div class="tiny muted">This event's revenue</div><div style="font-size:26px;font-weight:900">${rupee(earn)}</div><div class="tiny muted">${mine.length} scheduled tickets</div></div>
+  ${S.slots.some(s=>s.st==="ready")?waitOn("rider","Food is ready. The XL van rider is next"):""}
+ </div></div>`}
+
+/* ---------- RIDER (dark) ---------- */
+function rider(){
+ const i=S.slots.findIndex(s=>["ready","enroute","at_gate","admitted"].includes(s.st));
+ const head=`<div class="pad" style="padding-bottom:0"><div class="flex"><span class="av" style="background:#16a34a">R</span><div class="grow"><b>Ramesh S.</b><div class="tiny" style="color:#8a93a1">Swiggy XL EV van · KA-05-EV-4471 · hot box</div></div><span class="pill ok">● Online</span></div></div>`;
+ const map=riderMap(i);
+ if(i<0){const next=S.slots.findIndex(s=>s.st!=="delivered");
+  return head+`<div class="pad">${map}<div class="dcard" style="text-align:center"><div style="font-size:34px">🚐</div><b>No active campus run</b><div class="tiny" style="color:#8a93a1;margin-top:4px">A run is assigned when every kitchen for a meal marks its food ready.</div>${next>=0&&S.scheduled?`<div style="margin-top:10px">${waitOn("restaurant","Waiting on kitchens: "+MEALS[S.plan.slots[next].meal].label)}</div>`:""}</div>
+   <div class="dcard"><div class="tiny" style="color:#8a93a1">Today</div><div class="flex between"><b>${S.slots.filter(s=>s.st==="delivered").length} campus runs</b><span style="color:#4ade80;font-weight:800">${rupee(S.slots.filter(s=>s.st==="delivered").length*420)}</span></div><div class="tiny" style="color:#8a93a1">One planned run instead of many small trips</div></div></div>`}
+ const s=S.plan.slots[i],sl=S.slots[i],picked=sl.picked||0;
+ const stops=[...s.rests.map((rid,ix)=>[`${restOf(rid).emoji} Pick up · ${restOf(rid).name}`,sl.st!=="ready"&&ix<picked?"done":sl.st==="enroute"&&ix===picked?"now":""]),
+  [`🛡️ Main Gate ${s.gate?"(pass needed after 11 PM)":""}`,["admitted"].includes(sl.st)?"done":sl.st==="at_gate"?"now":""],[`🎯 ${S.ev.venue} event desk`,sl.st==="admitted"?"now":""]];
+ return head+`<div class="pad">${map}
+  <div class="dcard"><div class="flex between"><b>${MEALS[s.meal].label} · ${S.ev.name}</b><span class="pill ${s.gate?"warn":"ok"}">${fmtT(s.time)}</span></div><div class="tiny" style="color:#8a93a1;margin:3px 0 8px">${s.servings} boxes · ${s.rests.length} pickups · one trip</div>
+   ${stops.map(([t,c])=>`<div class="stop ${c}"><i>${c==="done"?"✓":""}</i>${t}</div>`).join("")}</div>
+  ${sl.st==="ready"?`<button class="btn" data-a="rPick" data-i="${i}" ${S.busy?"disabled":""}>Start run · pick up from ${s.rests.length} kitchens</button>`:
+   sl.st==="enroute"?`<button class="btn" disabled><span class="spin"></span> Driving…</button>`:
+   sl.st==="at_gate"?`<div class="dcard" style="text-align:center;border-color:#f59e0b"><b>Show this pass to security</b>${qr(S.gate[i].id,4)}<div style="font-family:var(--mono);font-weight:800">${S.gate[i].id}</div><div class="tiny" style="color:#8a93a1">Valid ${fmtT(minus45(s.time))}–${fmtT(s.time)} · approved by Dr. R. Rao</div></div>${waitOn("security","Waiting for the guard to scan")}`:
+   sl.st==="admitted"?`<button class="btn" data-a="rHand" data-i="${i}" ${S.busy?"disabled":""}>${S.busy?"Driving…":"Hand over "+s.servings+" boxes at venue desk"}</button>`:""}
+ </div>`}
+function riderMap(i){
+ const s=i>=0?S.plan.slots[i]:null;const rests=s?s.rests.map(restOf):RESTS.slice(0,4);
+ const route=s?[DEPOT,...rests.map(r=>r.pos),GATE,VENUE]:[];
+ return `<svg class="map" viewBox="0 0 380 290">
+  <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#1d2230"/></pattern></defs>
+  <rect width="380" height="290" fill="url(#g)"/>
+  <path d="M0 190 C80 180 160 200 380 160" stroke="#252b39" stroke-width="16" fill="none"/><path d="M100 0 C110 90 90 200 120 290" stroke="#252b39" stroke-width="12" fill="none"/>
+  <rect x="262" y="150" width="112" height="132" rx="14" fill="#14261d" stroke="#1f5133" stroke-dasharray="4 4"/><text x="300" y="276" fill="#4ade80" font-size="10" font-weight="700">CAMPUS</text>
+  ${route.length?`<polyline points="${route.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="6 6" opacity=".8"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite"/></polyline>`:""}
+  ${rests.map(r=>`<g><circle cx="${r.pos[0]}" cy="${r.pos[1]}" r="15" fill="#1f2430" stroke="#f59e0b"/><text x="${r.pos[0]}" y="${r.pos[1]+5}" text-anchor="middle" font-size="14">${r.emoji}</text></g>`).join("")}
+  <g><circle cx="${GATE[0]}" cy="${GATE[1]}" r="14" fill="#1f2430" stroke="#14b8a6"/><text x="${GATE[0]}" y="${GATE[1]+5}" text-anchor="middle" font-size="13">🛡️</text></g>
+  <g><circle cx="${VENUE[0]}" cy="${VENUE[1]}" r="14" fill="#1f2430" stroke="#ec4899"/><text x="${VENUE[0]}" y="${VENUE[1]+5}" text-anchor="middle" font-size="13">🎯</text></g>
+  <g id="van" transform="translate(${S.van.pos[0]},${S.van.pos[1]})"><circle r="16" fill="#16a34a" opacity=".25"><animate attributeName="r" values="12;20;12" dur="1.6s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" font-size="18">🚐</text></g></svg>`}
+
+/* ---------- SECURITY ---------- */
+function security(){
+ const head=`<div class="ab" style="background:#0f766e;color:#fff;border:0"><div class="row"><span style="font-size:24px">🛡️</span><div class="grow"><div class="h1">Main Gate · Security desk</div><div class="sub" style="color:#99f6e4">Rider entry allowed 6 AM–11 PM</div></div></div></div>`;
+ const ids=Object.keys(S.gate);
+ if(!ids.length)return head+`<div class="pad"><div class="card" style="text-align:center;padding:30px 16px"><div style="font-size:40px">🌙</div><b>No late-night passes yet</b><div class="small muted" style="margin-top:6px">Deliveries approved for after 11 PM appear here in advance, with the vehicle, rider and approving faculty.</div>${waitOn("organiser","Waiting for an event to be scheduled")}</div></div>`;
+ return head+`<div class="pad">${ids.map(i=>{const s=S.plan.slots[i],sl=S.slots[i],g=S.gate[i];
+  if(sl?.st==="at_gate")return`<div class="card" style="border:2px solid #f59e0b;text-align:center"><div class="pill warn">🚐 VEHICLE AT GATE NOW</div><div style="margin:8px 0 2px;font-weight:800">Swiggy XL EV van · KA-05-EV-4471</div><div class="tiny muted">Rider Ramesh S. · ID verified by Swiggy</div>
+   <div class="scan">${qr(g.id,6,true)}${S.scanning?'<div class="line"></div>':""}</div>
+   <button class="btn" data-a="scan" data-i="${i}" ${S.scanning?"disabled":""}>${S.scanning?"Scanning…":"📷 Scan pass & admit"}</button></div>`;
+  return`<div class="card"><div class="flex between"><b>${g.id}</b><span class="pill ${g.verified?"ok":"grey"}">${g.verified?"✓ admitted":"expected"}</span></div>
+   <div class="kv"><span>Event</span><span>${S.ev.name} · ${MEALS[s.meal].label}</span></div><div class="kv"><span>Window</span><span>${fmtT(minus45(s.time))}–${fmtT(s.time)}</span></div>
+   <div class="kv"><span>Vehicle</span><span>XL EV van · KA-05-EV-4471</span></div><div class="kv"><span>Rider</span><span>Ramesh S. (verified)</span></div><div class="kv"><span>Hand-over</span><span>${S.ev.venue} desk</span></div><div class="kv" style="border:0"><span>Approved by</span><span>Dr. R. Rao</span></div></div>`}).join("")}
+  <div class="insight">🔐 The curfew rule stays in place. Security just knows exactly which vehicle is legitimate, and why.</div></div>`}
+
+/* ---------- SWIGGY OPS (browser) ---------- */
+const IMP={colleges:2000,events:40,heads:80,spend:180,take:20,conv:8,touched:false};
+function swiggy(){
+ const v=IMP,events=v.colleges*v.events,gmv=events*v.heads*v.spend,rev=gmv*v.take/100,reach=Math.round(events*v.heads*.6),nu=Math.round(reach*v.conv/100);
+ const p=S.scheduled?S.plan:null;const stages=["scheduled","released","ready","enroute","admitted","delivered"];
+ const others=[["Techfest Volunteers · IIT-style campus","Bengaluru",240,"scheduled"],["Cultural night · Arts college","Pune",120,"delivered"],["Dept. seminar · Engg college","Gurugram",60,"delivered"],["Sports meet · University","Hyderabad",300,"scheduled"]];
+ return `<div class="dash">
+  <div class="flex between" style="margin-bottom:12px"><div><div style="font-size:11px;color:#a78bfa;font-weight:900;letter-spacing:.6px">SWIGGY · CAMPUS DESK CONTROL ROOM</div><div style="font-size:20px;font-weight:900">Campus events today</div></div><span class="pill blue">Pilot · 5 campuses (sample data)</span></div>
+  <div class="k4">
+   <div class="dk"><div class="k">Live event value</div><div class="v">${p?rupee(p.total):"—"}</div><div class="d">${p?"≈"+Math.round(p.total/350)+"× a solo order":"schedule an event to see"}</div></div>
+   <div class="dk"><div class="k">Servings planned</div><div class="v">${p?p.slots.reduce((a,s)=>a+s.servings,0):"—"}</div><div class="d">${p?p.orders+" orders · "+p.slots.length+" van runs":""}</div></div>
+   <div class="dk"><div class="k">Notice before cooking</div><div class="v">${p?"~"+(Math.round(p.slots.length*4))+" h":"—"}</div><div class="d">orders known well before cooking starts</div></div>
+   <div class="dk"><div class="k">Students reached</div><div class="v">${S.ev?S.ev.people:"—"}</div><div class="d">verified via RSVP</div></div></div>
+  <div class="dgrid"><div>
+   <div class="dk" style="margin-bottom:12px"><h4>Event pipeline</h4><div class="trow h"><span>Event</span><span>City</span><span>Heads</span><span>Stage</span></div>
+    ${S.ev?`<div class="trow"><span><b style="color:#fff">${S.ev.name}</b> <span class="pill" style="font-size:9px">LIVE DEMO</span></span><span>Your campus</span><span>${S.ev.people}</span><span>${!S.scheduled?"planning":S.slots.every(s=>s.st==="delivered")?"done":"in progress"}</span></div>`:""}
+    ${others.map(o=>`<div class="trow"><span>${o[0]}</span><span>${o[1]}</span><span>${o[2]}</span><span>${o[3]}</span></div>`).join("")}</div>
+   <div class="dk"><h4>${S.ev?S.ev.name:"Live event"}: meal stages</h4>${p?p.slots.map((s,i)=>{const ix=stages.indexOf(S.slots[i].st==="at_gate"?"enroute":S.slots[i].st);return`<div style="margin-bottom:9px"><div class="flex between" style="font-size:12px"><span>${fmtT(s.time)} · ${MEALS[s.meal].label} · ${s.servings} boxes</span><span style="color:#a78bfa">${ST_LABEL[S.slots[i].st]||S.slots[i].st}</span></div><div class="pipe">${stages.map((x,j)=>`<span class="${j<=ix?"on":""}"></span>`).join("")}</div></div>`}).join(""):`<div class="note">Schedule an event from the organiser screen to watch it move through the stages.</div>`}</div>
+  </div><div class="dk"><h4>Scale model <span class="src">drag the sliders · all inputs are assumptions</span></h4>
+   ${sl("colleges","Colleges on Campus Desk",200,10000,100,v.colleges,"of 48,246 colleges (AISHE 2023-24)")}${sl("events","Catered events / college / yr",5,150,5,v.events)}${sl("heads","Avg headcount",20,300,10,v.heads)}${sl("spend","Spend per head (₹)",60,500,10,v.spend)}${sl("take","Take rate %",10,30,1,v.take)}${sl("conv","Reached → regular users %",1,30,1,v.conv)}
+   <div class="k4" style="grid-template-columns:1fr 1fr;margin:10px 0 0">
+    <div class="dk" style="background:#1d2130"><div class="k">Annual order value</div><div class="v">${cr(gmv)}</div><div class="d">${events.toLocaleString("en-IN")} events</div></div>
+    <div class="dk" style="background:#1d2130"><div class="k">Swiggy revenue</div><div class="v">${cr(rev)}</div><div class="d">commission only</div></div>
+    <div class="dk" style="background:#1d2130"><div class="k">Students reached</div><div class="v">${lk(reach)}</div><div class="d">60% unique</div></div>
+    <div class="dk" style="background:#1d2130"><div class="k">New personal users</div><div class="v">${lk(nu)}</div><div class="d">no ad spend</div></div></div></div></div></div>`}
+const sl=(k,l,min,max,step,val,h)=>`<div class="sl"><label><span>${l}</span><b>${k==="spend"?rupee(val):val.toLocaleString("en-IN")}${k==="take"||k==="conv"?"%":""}</b></label><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-imp="${k}">${h?`<div class="src">${h}</div>`:""}</div>`;
+const cr=n=>"₹"+(n/1e7).toFixed(n>=1e9?0:1)+" Cr";
+const lk=n=>n>=1e5?(n/1e5).toFixed(1)+" L":n.toLocaleString("en-IN");
+
+/* ---------- QR ---------- */
+function qr(seed,s=5,fill){let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296};
+ const N=25;let r="";const F=(x,y)=>`<rect x="${x*s}" y="${y*s}" width="${7*s}" height="${7*s}" fill="#111"/><rect x="${(x+1)*s}" y="${(y+1)*s}" width="${5*s}" height="${5*s}" fill="#fff"/><rect x="${(x+2)*s}" y="${(y+2)*s}" width="${3*s}" height="${3*s}" fill="#111"/>`;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);if(!f&&rnd()>.52)r+=`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="#111"/>`}
+ const W=N*s;return`<svg class="${fill?"":"qr"}" ${fill?"":`width="${W+12}" height="${W+12}"`} viewBox="-6 -6 ${W+12} ${W+12}">${r}${F(0,0)}${F(N-7,0)}${F(0,N-7)}<rect x="${(N/2-2)*s}" y="${(N/2-2)*s}" width="${4*s}" height="${4*s}" rx="3" fill="#fc8019"/></svg>`}
+
+/* ---------- MODAL: bill-clearance pack ---------- */
+function renderModal(){
+ const root=document.getElementById("modalRoot");if(S.modal!=="pack"){root.innerHTML="";return}
+ const p=S.plan,rows=[];let n=0;
+ p.slots.forEach((s,i)=>s.rests.forEach((rid,j)=>{const lines=s.lines.filter(l=>l.rest===rid),food=lines.reduce((a,l)=>a+l.qty*l.price,0),disc=S.coupon?food*BULK_OFF:0,gst=(food-disc)*GST;
+  rows.push({no:"INV/"+rid.toUpperCase()+"/"+(2601+n++),order:S.slots[i].orders[j]||"—",rest:restOf(rid).name,meal:MEALS[s.meal].label,items:lines.map(l=>l.qty+"× "+itemOf(l.item).name).join(", "),food,disc,gst,tot:food-disc+gst})}));
+ root.innerHTML=`<div class="modal" data-a="closeModal"><div class="sheet" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between"><div><h2>Bill-clearance pack</h2><div style="color:#6b7280">${S.ev.name} · ${S.ev.date} · ${S.ev.venue}</div></div><span class="stamp">APPROVED</span></div>
+  <table><tr><th>Billed to</th><td>${COLLEGE.name}</td><th>GSTIN</th><td>${COLLEGE.gstin}</td></tr><tr><th>Budget head</th><td>SG/TECH/2026-27/EVT</td><th>Club</th><td>Tech Club · Ananya K.</td></tr><tr><th>Approved by</th><td>Dr. R. Rao</td><th>Payment</th><td>Bill to College (no student paid)</td></tr></table>
+  <table><tr><th>Invoice</th><th>Order</th><th>Restaurant</th><th>Meal</th><th class="r">Food</th><th class="r">Disc.</th><th class="r">GST</th><th class="r">Total</th></tr>
+  ${rows.map(r=>`<tr><td>${r.no}</td><td style="font-family:monospace;font-size:11px">${r.order}</td><td>${r.rest}<div style="font-size:10.5px;color:#6b7280">${r.items}</div></td><td>${r.meal}</td><td class="r">${rupee(r.food)}</td><td class="r">${r.disc?"−"+rupee(r.disc):"—"}</td><td class="r">${rupee(r.gst)}</td><td class="r"><b>${rupee(r.tot)}</b></td></tr>`).join("")}
+  <tr><td colspan="7" class="r">Delivery (XL EV van)</td><td class="r">${rupee(p.delivery)}</td></tr><tr><td colspan="7" class="r"><b>Grand total</b></td><td class="r"><b>${rupee(p.total)}</b></td></tr></table>
+  <table><tr><th>RSVP headcount</th><td>${S.ev.people}</td><th>Servings delivered</th><td>${S.slots.reduce((a,s)=>a+s.served,0)}</td></tr><tr><th>Cost / head / day</th><td>${rupee(p.perHeadDay)} (sanctioned ${rupee(S.ev.perHead)})</td><th>Budget left</th><td>${rupee(SANCTION-p.total)}</td></tr></table>
+  <div style="font-size:11px;color:#6b7280">Prototype document: sample GSTIN, fictional restaurants.</div>
+  <div class="noprint" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sm ghost" data-a="print" style="--acc:#fc8019">Print / Save PDF</button><button class="btn sm" data-a="closeModal" style="--acc:#fc8019">Close</button></div></div></div>`}
+
+/* =====================================================================
+   WIRING + LOOPS
+   ===================================================================== */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t)return;if(t.disabled)return;if(t.classList.contains("modal")&&e.target!==t)return;
+ if(A[t.dataset.a]){e.preventDefault();Promise.resolve(A[t.dataset.a](t)).then(()=>{if(S.tour)renderTour()})}});
+document.addEventListener("input",e=>{if(e.target.dataset.imp){IMP[e.target.dataset.imp]=+e.target.value;IMP.touched=true;const k=e.target.dataset.imp;render();document.querySelector(`[data-imp="${k}"]`)?.focus()}});
+document.getElementById("mode").onchange=e=>{MCP.mode=e.target.value;document.getElementById("token").style.display=MCP.mode==="live"?"":"none";renderSide()};
+document.getElementById("token").oninput=e=>{MCP.token=e.target.value.trim();MCP.sessions={}};
+// floating food particles in the background
+(()=>{const bg=document.getElementById("bg"),em="🍛🥟☕🍕🍱🫓🍳🥗🧋🍩".match(/./gu);for(let i=0;i<16;i++){const d=document.createElement("div");d.className="p";d.textContent=em[i%em.length];d.style.left=(i*6.3+Math.random()*4)%100+"%";d.style.animationDuration=18+Math.random()*22+"s";d.style.animationDelay=-Math.random()*30+"s";d.style.fontSize=18+Math.random()*20+"px";bg.appendChild(d)}})();
+// RSVP stream from other participants
+setInterval(()=>{if(!S.rsvp.on||!S.ev)return;const cap=S.ev.people-(S.me.submitted?0:1);if(S.rsvp.n>=cap)return;
+ const add=Math.min(cap-S.rsvp.n,2+Math.floor(Math.random()*5));for(let i=0;i<add;i++){const x=Math.random(),k=x<.46?"nonveg":x<.82?"veg":x<.94?"jain":"vegan";S.rsvp.c[k]++;if(Math.random()<.03)S.rsvp.c.nut++}
+ S.rsvp.n+=add;if((S.view==="organiser"&&S.org==="rsvp")){if(!document.activeElement.matches("textarea,input"))render()}},450);
+// van animation along its route
+(function loop(){const a=S.van.anim,el=document.getElementById("van");if(a&&el){const t=Math.min(1,(performance.now()-a.t0)/a.dur),pts=a.pts;let L=[],tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
+ let dist=t*tot,i=0;while(i<L.length-1&&dist>L[i]){dist-=L[i];i++}const f=L[i]?dist/L[i]:1,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;S.van.pos=[x,y];el.setAttribute("transform",`translate(${x},${y})`)}requestAnimationFrame(loop)})();
+function fit(){const v=document.getElementById("view");const w=innerWidth;const need=S.view==="home"?1240:(["restaurant","swiggy"].includes(S.view)?1640:1130);const hNeed=S.view==="home"?0:(S.view==="restaurant"?700:S.view==="swiggy"?760:880)+(S.tour?120:20);const z=Math.min(1,w/need,hNeed?(innerHeight-56)/hNeed:1);v.style.zoom=Math.max(.5,z)}
+const _render=render;render=function(a){_render(a);fit()};addEventListener("resize",fit);
+render(true);
+</script>
+</body>
+</html>
